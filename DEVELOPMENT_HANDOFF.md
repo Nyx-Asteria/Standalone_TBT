@@ -1,3 +1,19 @@
+# STBT 1.0.0 — current scope (2026-11-30)
+
+The synchronized 3.0.0 train is superseded by independent 1.0.x versioning. Active branch 1.0 is based on 8193a8f2b9f9e1a94462deb911e9e6223ac2fb37; rc4-final remains frozen. The comparison rc4-final...3.0.0 showed five commits touching only CI and this handoff; no runtime changes. Preserve standalone-tbt ID, signing and existing native guidance/USB infrastructure. Manifest remains RC4 until release preparation; no public RCs or coordinated version train. HMG-API-native packaging; review finalized upstream separation and NWP contract before changing interfaces. NWP owns shared identity; STBT sole guidance publisher. No NWP/NCPU edits.
+
+## Existing vehicle evidence audit
+Owner-provided latest mixed USB archive: TBT export-status explicitly identifies collector_runtime=1.0.0-rc.4, finished=1 and secondary_write_failed=0. Fifteen session/third-party .log files have matching .complete markers (all 15 SHA-256 and byte counts verified against archive); four filenames indicate interrupted sessions. This establishes retained exported bytes, not proof of every live session or every route behavior. Explicit Waze type-120 unsupported capability is present; do not invent directions or make Waze a release gate. Existing lifecycle and logging improvements should be preserved. Detailed private evidence to be mirrored in research archive. No new vehicle behavior established.
+
+## Next engineering objectives
+1. Correlate existing Apple/Google navigation sessions, source switches, stop/finalization and reconnection, before adding logs or fixes.
+2. Audit existing two toggles (experimental_waze_recovery and verbose_diagnostics); target one diagnostic switch default off, ordinary errors preserved. Decide disposition of existing opt-in Waze retry with evidence. Review legacy exporters and local retention; do not remove working export without replacement.
+3. Verify upstream 3.0 separation and NWP new mod ID, native ownership and standalone behavior. Preserve prior firmware and API compatibility until evidence says otherwise.
+4. Update package metadata, signed internal build, regression and vehicle matrix, then stable 1.0.0 publication. This commit enables 1.0 development CI only, no runtime changes; CI pending.
+
+## Historical handoffs below
+Historical version train instructions are superseded by the current section; preserve prior provenance.
+
 # STBT 3.0.0 — stability-first scope decision (2026-11-28)
 
 Owner directs conservative 3.0.0: prioritize RC4 vehicle log analysis, existing native TBT correctness and lifecycle, bounded reliable logging/export/recovery, regression tests, wired/wireless behavior, and standalone HMG-API compatibility planning. Review existing captures before adding diagnostics; add only evidence-driven, low-overhead, privacy-preserving observability and tests. Do not make Waze support, visual TBT, decoded-frame capture, OCR/classification, new PPS/CPUK5 geometry contracts or companion changes release gates. Native Waze investigation and passive/offline feasibility work are optional, time-boxed research only, with no runtime visual guidance or frame hooks in the planned 3.0.0 scope. Preserve native unsupported handling. Revisit in a separately authorized later cycle. Read shared HMG-API separation note alongside versioned private handoffs each cycle; HMG-API-native only, no parallel Nemesis edition, no current RC migration. Upstream standalone installer/store specifications remain to be verified before migration implementation. Existing release/version/signing policy and frozen RC4 preserved. This commit is scope documentation only; no runtime changes, new build or fresh CI verification. Next: audit recent RC4 evidence and existing logging/test coverage, then address reproducible regressions or concrete observability gaps.
