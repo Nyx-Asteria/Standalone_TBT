@@ -22,8 +22,9 @@ public final class StockGraphNative {
     private static native long[] query(long[] executableRanges);
     private static native String resolutionDiagnostic();
     private static native long[] queryGeometry(long[] road);
-    static void captureInitialized(LoadedApp app) {writeCapture(app,"waiting_for_position",null,null);}
-    private static void writeCapture(LoadedApp app,String phase,long[] road,long[] geometry) {
+    static void captureInitialized(ModContext mod,LoadedApp app) {writeCapture(mod,app,"waiting_for_position",null,null);}
+    private static void writeCapture(ModContext mod,LoadedApp app,String phase,long[] road,long[] geometry) {
+        if(!mod.settingBoolean("verbose_diagnostics",false))return;
         try {
             java.io.BufferedReader boot=new java.io.BufferedReader(new java.io.FileReader("/proc/sys/kernel/random/boot_id"));
             String bootId;try {bootId=boot.readLine();}finally {boot.close();}
@@ -31,7 +32,7 @@ public final class StockGraphNative {
             java.io.File temp=new java.io.File(app.context.getFilesDir(),"hmgapi-stock-road-api.txt.part");
             java.io.FileOutputStream out=new java.io.FileOutputStream(temp);
             try {
-                StringBuilder text=new StringBuilder("runtime=1.0.0-rc.1\nboot=").append(bootId)
+                StringBuilder text=new StringBuilder("runtime=1.0.0\nboot=").append(bootId)
                         .append("\npid=").append(android.os.Process.myPid()).append("\nphase=").append(phase)
                         .append("\nelapsed=").append(SystemClock.elapsedRealtime()).append('\n');
                 if(road!=null)text.append("road=").append(java.util.Arrays.toString(road)).append('\n');
@@ -49,7 +50,7 @@ public final class StockGraphNative {
         try{
             java.io.File file=new java.io.File(app.context.getFilesDir(),"hmgapi-stock-road-graph.log");
             if(file.length()>4194304){java.io.File old=new java.io.File(app.context.getFilesDir(),"hmgapi-stock-road-graph.log.1");if(old.exists()&&!old.delete())return;if(!file.renameTo(old))return;}
-            String text="runtime=1.0.0-rc.1 elapsed="+at+" wall="+System.currentTimeMillis()+" request="+request+"\n"
+            String text="runtime=1.0.0 elapsed="+at+" wall="+System.currentTimeMillis()+" request="+request+"\n"
                 +"summary="+summary+"\nroot="+java.util.Arrays.toString(root)+"\n"+queries
                 +"result="+java.util.Arrays.toString(result)+"\nend\n";
             java.io.FileOutputStream out=new java.io.FileOutputStream(file,true);
@@ -83,13 +84,13 @@ public final class StockGraphNative {
                         float speed=value instanceof Number?((Number)value).floatValue():Float.NaN;
                         if(MapQueryPolicy.diagnostic(speed)) {diagnosticStart=true;break;}
                         if(!liveEnabled) {
-                            writeCapture(app,"skipped_not_stationary",null,null);
+                            writeCapture(mod,app,"skipped_not_stationary",null,null);
                             mod.log("Stock graph probe skipped: stationary speed not confirmed");
                             synchronized(StockGraphNative.class){scheduled=false;retryAfter=now+10000;}
                             return;
                         }
                     }
-                    writeCapture(app,"waiting_for_supported_guidance_request",null,null);
+                    writeCapture(mod,app,"waiting_for_supported_guidance_request",null,null);
                     Thread.sleep(1000);
                 }
                 String path="/data/data/com.mnsoft.navi/BIN/libExSLNavi.so";
@@ -100,14 +101,14 @@ public final class StockGraphNative {
                 StringBuilder hex=new StringBuilder();for(byte b:digest.digest())hex.append(String.format("%02x",b&255));
                 String engineProfile=EngineProfiles.identify(hex.toString());
                 if(engineProfile==null) {
-                    writeCapture(app,"skipped_engine_hash",null,null);
+                    writeCapture(mod,app,"skipped_engine_hash",null,null);
                     mod.log("Stock graph probe skipped: unverified engine hash="+hex);return;
                 }
                 mod.log("Stock graph engine profile="+engineProfile+" sha256="+hex);
-                writeCapture(app,"verified_engine_"+engineProfile,null,null);
+                writeCapture(mod,app,"verified_engine_"+engineProfile,null,null);
                 long[] ranges=LoadedEngineRanges.read(path);
                 if(ranges.length==0) {
-                    writeCapture(app,"skipped_engine_mapping",null,null);
+                    writeCapture(mod,app,"skipped_engine_mapping",null,null);
                     mod.log("Stock graph probe skipped: no verified engine executable mapping");return;
                 }
                 mod.log("Stock graph probe verified executable ranges="+(ranges.length/2));
@@ -128,7 +129,7 @@ public final class StockGraphNative {
                     }
                     Thread.sleep(Math.max(50,1000-(SystemClock.elapsedRealtime()-started)));
                 }
-            } catch(Throwable error){writeCapture(app,"error_"+error.getClass().getSimpleName(),null,null);mod.error("Stock graph probe unavailable",error);}
+            } catch(Throwable error){writeCapture(mod,app,"error_"+error.getClass().getSimpleName(),null,null);mod.error("Stock graph probe unavailable",error);}
         }},"stock-graph-probe").start();
     }
     private static final StockGeometryCache topologyCache=new StockGeometryCache();
@@ -137,7 +138,7 @@ public final class StockGraphNative {
         long[] road=query(ranges);
         if(road==null || road.length==0) {
             Settings.Global.putString(app.context.getContentResolver(),hmgapi.mods.projection.carplay.StockMapJunction.KEY,null);
-            writeCapture(app,"missing_road_result",null,null);return;
+            writeCapture(mod,app,"missing_road_result",null,null);return;
         }
         StringBuilder snapshot=new StringBuilder().append(at);
         for(long number:road)snapshot.append(',').append(number);
@@ -162,8 +163,10 @@ public final class StockGraphNative {
                             if(!hit){found=queryGeometry(new long[]{0,p,l,d,0,0,0});
                                 topologyCache.put(p,l,d,SystemClock.elapsedRealtime(),found);}
                             cache.put(key,found);
-                            surveyed.append("topology_cache=").append(hit).append('\n');
-                            surveyed.append("query=").append(key).append("\nnode=").append(java.util.Arrays.toString(found)).append('\n');
+                            if(mod.settingBoolean("verbose_diagnostics",false)) {
+                                surveyed.append("topology_cache=").append(hit).append('\n');
+                                surveyed.append("query=").append(key).append("\nnode=").append(java.util.Arrays.toString(found)).append('\n');
+                            }
                         }
                         return cache.get(key);
                     }
@@ -183,7 +186,7 @@ public final class StockGraphNative {
                 +" geometry="+(decoded==null?"invalid_or_absent":decoded.summary())
                 +" root="+(rootGeometry==null?"invalid":rootGeometry.summary())
                 +" forward="+forwardReason+" resolver="+resolutionDiagnostic();
-        if(!summary.equals(lastResult)){mod.log("Stock map sample "+summary);lastResult=summary;}
+        if(mod.settingBoolean("verbose_diagnostics",false) && !summary.equals(lastResult)){mod.log("Stock map sample "+summary);lastResult=summary;}
         String encoded=null;
         if(decoded!=null && decoded.status==0 && decoded.valid>0) {
             StringBuilder value=new StringBuilder().append(at);
@@ -192,8 +195,8 @@ public final class StockGraphNative {
         }
         Settings.Global.putString(app.context.getContentResolver(),
                 hmgapi.mods.projection.carplay.StockMapJunction.KEY,encoded);
-        writeCapture(app,"complete",road,geometry);
-        if(target!=null)graphJournal(app,at,target.id+","+target.meters+","+target.kind,rootSample,surveyed.toString(),geometry,summary);
+        writeCapture(mod,app,"complete",road,geometry);
+        if(target!=null && mod.settingBoolean("verbose_diagnostics",false))graphJournal(app,at,target.id+","+target.meters+","+target.kind,rootSample,surveyed.toString(),geometry,summary);
     }
 
 }

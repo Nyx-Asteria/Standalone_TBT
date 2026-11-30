@@ -56,8 +56,8 @@ public final class StockNavigationApi {
         catch(RuntimeException ignored) { /* Diagnostics cannot block navigation. */ }
     }
     static void install(final ModContext mod,final LoadedApp app) {
-        StockGraphNative.captureInitialized(app);
-        mod.log("Stock navigation API runtime=1.0.5 install begin; probeEnabled="
+        StockGraphNative.captureInitialized(mod,app);
+        mod.log("Stock navigation API runtime=1.0.0 install begin; probeEnabled="
                 + false);
         publishStatus(app,"install_begin");
         try {

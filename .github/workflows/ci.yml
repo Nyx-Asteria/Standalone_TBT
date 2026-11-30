@@ -47,6 +47,14 @@ jobs:
               used=set(re.findall(r'setting(?:Boolean|String)\("([^"]+)"',f.read_text()))
               assert used <= declared, (str(f), used-declared)
               assert not re.search(r'AaInputTrace\.(record|output)\(app\.context', f.read_text()), str(f)
+          assert 'new Thread(restart' not in pathlib.Path('src/CpTurns.java').read_text()
+          assert 'session.restartCurrent(generation, epoch)' in dipo
+          assert 'finishIfCurrent(token' in dipo
+          assert 'JunctionMatchTrace.record(Dipo.diagnosticsEnabled()' in pathlib.Path('src/CpTurns.java').read_text()
+          assert 'JunctionMatchTrace.record(mod.settingBoolean' in pathlib.Path('src/AaEnlargement.java').read_text()
+          graph=pathlib.Path('src/StockGraphNative.java').read_text()
+          assert 'if(!mod.settingBoolean("verbose_diagnostics",false))return;' in graph
+          assert 'if(target!=null && mod.settingBoolean("verbose_diagnostics",false))graphJournal' in graph
           assert m['id']=='standalone-tbt'
           assert c['nemesis']['id']=='hmgapi.'+m['id']
           assert c['nemesis']['package-version']==m['version']

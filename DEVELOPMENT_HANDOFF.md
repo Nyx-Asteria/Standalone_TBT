@@ -1,3 +1,7 @@
+# STBT — stock graph diagnostic review
+
+Gate stock graph API result and geometry journals, sample summary console messages and surveyed node text behind opt-in diagnostics. Live stock-map query, Settings publication and guidance remain unchanged. Old snapshots retained and may still be exported; opt-in graph journal includes route topology, so review before sharing. Correct misleading runtime version labels in stock API and app entry. Add structural CI gates for final lifecycle and junction/stock graph changes. CI pending; next final review documentation and CI verification. No owner signing or publication.
+
 # STBT — final junction diagnostics
 
 Existing JunctionMatchTrace was always-on and synchronous, recording route tokens, precise coordinates and raw geometry. Both CP and AA now explicitly gate it using the existing diagnostic setting; use bounded asynchronous writer with 128 entries, 8192-byte rows and 1 MiB rotation, record state/distance and shape availability/length metadata only. Old files retained; historic exports may contain private route data. No map algorithm, decoder or renderer change. Host test covers async junction output and existing raw packet refusal/rotation. New CI pending; stock graph diagnostics and final docs next.
