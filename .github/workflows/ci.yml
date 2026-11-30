@@ -35,7 +35,9 @@ jobs:
           c=configparser.ConfigParser(interpolation=None); c.read('installer/NEMESIS.data')
           import re
           declared={s['key'] for s in json.load(open('settings.json'))['settings']}
-          assert declared=={'experimental_waze_recovery','verbose_diagnostics'}
+          assert declared=={'verbose_diagnostics'}
+          assert not json.load(open('settings.json'))['settings'][0]['default']
+          assert re.search(r'boolean experimentalEnabled\(\)\s*\{\s*return false;', pathlib.Path('src/Dipo.java').read_text())
           for f in pathlib.Path('src').rglob('*.java'):
               used=set(re.findall(r'setting(?:Boolean|String)\("([^"]+)"',f.read_text()))
               assert used <= declared, (str(f), used-declared)

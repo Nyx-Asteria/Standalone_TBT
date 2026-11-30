@@ -222,11 +222,10 @@ public final class Dipo {
         }, delay);
     }
 
-    // Opt-in only. A silent session gets one Start-only refresh; an identified Waze
-    // source with incomplete guidance gets at most two refreshes per source activation.
-    // Never invent a maneuver or override an explicit unsupported-source flag.
+    // Historical research retained but disabled for stable 1.0.0. Ignore stale
+    // experimental settings from RC4; native unsupported handling stays intact.
     private static boolean experimentalEnabled() {
-        return mod.enabled() && mod.settingBoolean("experimental_waze_recovery", false);
+        return false;
     }
 
     private static void experimentalStartup(final int generation) {

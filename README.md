@@ -35,4 +35,4 @@ AGPL-3.0; see [LICENSE](LICENSE) and [NOTICE.txt](NOTICE.txt). Original authorsh
 
 ## Candidate testing
 
-See [upgrade and vehicle-test instructions](UPDATE.md) and [previous RC2 release notes](RELEASE-v1.0.0-rc.2.md). See [RC4 candidate release notes](RELEASE-v1.0.0-rc.4.md) for changes and remaining validation. Experimental Waze guidance recovery is disabled by default and requires restart to apply. Waze compatibility remains unverified.
+See [upgrade and vehicle-test instructions](UPDATE.md) and [previous RC2 release notes](RELEASE-v1.0.0-rc.2.md). See [RC4 candidate release notes](RELEASE-v1.0.0-rc.4.md) for changes and remaining validation. The 1.0 development branch disables experimental Waze subscription recovery entirely, including stale RC4 settings. Native Waze compatibility remains unverified. Extended diagnostic logging is optional and disabled by default; basic session evidence and automatic USB export remain available.
