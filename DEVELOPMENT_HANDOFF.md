@@ -1,3 +1,11 @@
+# STBT AA diagnostics — unpublished build correction
+
+Initial unpublished checkpoint 6ba9667 failed package compilation in CI 46510699128: two ProjectionTrapBar call sites still used the old AaInputTrace signature; policy tests passed. Update both call sites and gate its optional per-frame console trace, preserve stock replay and error paths. Add structural regression against old call signature. Amend with expected-head lease, no published refs affected. Fresh CI pending.
+
+# STBT — Android Auto and Binder trace cleanup (2026-11-30)
+
+Prior d771c5a CI 46509178427 passed. Existing AaInputTrace was always-on, synchronous, recorded raw S/P bodies and unbounded arbitrary argument text; replace active writer with opt-in bounded metadata-only queue (128 rows, 2 MiB rotation, 8192-byte row cap), preserve old files and export paths. Strings and arrays recorded by length, primitive metadata by value, no arbitrary object stringification. Gate AA high-frequency turn/distance/output and Binder capture behind existing switch; preserve errors, stock theme/state and display publication. Remove active raw payload/road console logging in AndroidAuto; full legacy stock detail/privacy review still outstanding, opt-in diagnostics may contain private route data from other sources. Host test covers metadata, raw file refusal, queue drain and rotation. No guidance/native recipe/manifest change. CI pending, no vehicle test. Next inspect lifecycle and stable build metadata.
+
 # STBT 1.0 — preserve error severity
 
 8d9153a CI 46508542166 passed. Verified RC10 ModContext.error(message, null) retains Bridge.log level 6 without stack/body; use it for sanitized Dipo error sink rather than INFO. Session error recording unchanged. No other runtime changes. New CI pending. No release or vehicle validation.

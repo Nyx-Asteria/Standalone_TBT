@@ -122,7 +122,7 @@ final class AaTurns {
     }
 
     private void traceOutput(String message) {
-        if(diagnostics!=null && !message.equals(lastOutputTrace)) {
+        if(diagnostics!=null && diagnostics.settingBoolean("verbose_diagnostics",false) && !message.equals(lastOutputTrace)) {
             diagnostics.log("Android Auto TBT "+message);lastOutputTrace=message;
         }
     }

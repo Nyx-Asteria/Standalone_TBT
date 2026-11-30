@@ -156,7 +156,7 @@ public final class ProjectionTbt extends ModEntry {
                                 } catch (RuntimeException error) { /* Optional trial must not affect stock navigation. */ }
                             }
                         }
-                        if (name.equals("updateTBTInfo") || name.equals("updateTPCrossroadName")) {
+                        if (AaInputTrace.enabled(mod) && (name.equals("updateTBTInfo") || name.equals("updateTPCrossroadName"))) {
                             String capture = guidanceSnapshot(p.args);
                             if (!capture.equals(lastJunction)) {
                                 lastJunction = capture;
@@ -222,6 +222,7 @@ public final class ProjectionTbt extends ModEntry {
                 final String channel=method.getName();
                 Bridge.hookMethod(method,new MethodHook(){
                     @Override protected void afterHookedMethod(Param p){
+                        if(!AaInputTrace.enabled(mod))return;
                         try{
                             Object[] args=p.args;
                             if(args!=null&&args.length==1&&args[0]!=null){
@@ -231,7 +232,7 @@ public final class ProjectionTbt extends ModEntry {
                                 for(java.lang.reflect.Field f:fs)if(f.getType()==int.class&&!Modifier.isStatic(f.getModifiers()))fields.append(f.getName()).append('=').append(f.getInt(args[0])).append(';');
                                 args=new Object[]{fields.toString(),p.getThrowable()==null};
                             }
-                            AaInputTrace.record(app.context,channel,args);
+                            AaInputTrace.record(mod,app.context,channel,args);
                         }catch(Exception ignored){}
                     }
                 });
@@ -241,7 +242,7 @@ public final class ProjectionTbt extends ModEntry {
             Hooks.findAndHookMethod("com.hkmc.cluster.IClusterService$Stub$Proxy", app.classLoader,
                     "updateNavigationThemeData_01",int.class,int.class,int.class,int.class,int.class,int.class,new MethodHook(){
                 @Override protected void afterHookedMethod(Param p){
-                    AaInputTrace.record(app.context,"theme",p.args);
+                    AaInputTrace.record(mod,app.context,"theme",p.args);
                     if(stock&&p.getThrowable()==null){
                         String value=ClusterTheme.encode(boot,p.args);
                         if(value!=null)try{Settings.Global.putString(app.context.getContentResolver(),ClusterTheme.KEY,value);}
@@ -258,7 +259,7 @@ public final class ProjectionTbt extends ModEntry {
                     @Override protected void afterHookedMethod(Param p){
                         try{
                             String value=p.args[0]==null?null:(String)nameField.get(p.args[0]);
-                            AaInputTrace.record(app.context,"crossroad_name",new Object[]{value,p.getThrowable()==null});
+                            AaInputTrace.record(mod,app.context,"crossroad_name",new Object[]{value,p.getThrowable()==null});
                             if(!stock&&p.getThrowable()==null){gaugeSender.name(value);
                                 if(gaugeSender.toll()==1)ProjectionBar.send(app.context,gaugeSender,gaugeSender.level(),1,android.os.SystemClock.elapsedRealtime());}
                         }
@@ -272,16 +273,16 @@ public final class ProjectionTbt extends ModEntry {
                     int.class, int.class, int.class, int.class, int.class, new MethodHook() {
                 @Override
                 protected void beforeHookedMethod(Param p) {
-                    mod.log("TBT transport app=" + app.packageName
+                    if(AaInputTrace.enabled(mod)) mod.log("TBT transport app=" + app.packageName
                             + " args=" + java.util.Arrays.toString(p.args));
                 }
                 @Override
                 protected void afterHookedMethod(Param p) {
-                    AaInputTrace.output(app.context,p.args,p.getThrowable());
+                    AaInputTrace.output(mod,app.context,p.args,p.getThrowable());
                     if(!stock&&p.getThrowable()==null){
                         int level=ProjectionBar.fromTbt(p.args);
                         if(ProjectionBar.send(app.context,gaugeSender,level,ProjectionBar.tollFromTbt(p.args),android.os.SystemClock.elapsedRealtime()))
-                            AaInputTrace.record(app.context,"gauge_publish",new Object[]{level});
+                            AaInputTrace.record(mod,app.context,"gauge_publish",new Object[]{level});
                     }
                     if (p.getThrowable() != null) mod.error("TBT transport", p.getThrowable());
                 }

@@ -46,6 +46,7 @@ jobs:
           for f in pathlib.Path('src').rglob('*.java'):
               used=set(re.findall(r'setting(?:Boolean|String)\("([^"]+)"',f.read_text()))
               assert used <= declared, (str(f), used-declared)
+              assert not re.search(r'AaInputTrace\.(record|output)\(app\.context', f.read_text()), str(f)
           assert m['id']=='standalone-tbt'
           assert c['nemesis']['id']=='hmgapi.'+m['id']
           assert c['nemesis']['package-version']==m['version']
@@ -53,6 +54,11 @@ jobs:
           assert pathlib.Path('installer/mod/id').read_text().strip()==m['id']
           assert all(pathlib.Path(p).is_file() for rs in m['hooks']['native'].values() for p in rs)
           PY
+      - name: Bounded Android Auto diagnostics
+        run: |
+          mkdir -p out/aa-trace
+          javac --release 8 -d out/aa-trace src/AaTraceWriter.java tests/AaTraceWriterTest.java
+          java -cp out/aa-trace hmgapi.mods.projection.AaTraceWriterTest
       - name: USB logging regression
         run: |
           python3 tests/export_refresh_test.py

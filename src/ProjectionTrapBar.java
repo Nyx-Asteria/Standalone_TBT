@@ -157,7 +157,7 @@ final class ProjectionTrapBar {
             mod.log("navigation: updateTBTTrapInfoNew not used for the turn bar (" + t.getClass().getSimpleName() + ")");
         }
         mod.log("navigation: phone turn bar goes into the stock trap frame (" + hooked + " hooks)");
-        AaInputTrace.record(app.context,"trap_gauge_ready",new Object[]{hooked});
+        AaInputTrace.record(mod,app.context,"trap_gauge_ready",new Object[]{hooked});
         return hooked == 0 ? null : tb;
     }
 
@@ -345,8 +345,8 @@ final class ProjectionTrapBar {
     }
 
     private void log(String s) {
-        AaInputTrace.record(app.context,"trap_gauge",new Object[]{s});
-        if (logs >= LOGS_MAX) return;
+        AaInputTrace.record(mod,app.context,"trap_gauge",new Object[]{s});
+        if (!AaInputTrace.enabled(mod) || logs >= LOGS_MAX) return;
         logs++;
         mod.log("navigation: " + s);
     }

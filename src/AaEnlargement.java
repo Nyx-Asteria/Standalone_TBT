@@ -13,7 +13,7 @@ public final class AaEnlargement {
  private String lastTrace;
  private boolean linkageFailed;
  private void trace(String message) {
-  if(mod!=null && !message.equals(lastTrace)) {
+  if(mod!=null && !message.equals(lastTrace) && (message.startsWith("state=disabled_linkage_error") || mod.settingBoolean("verbose_diagnostics",false))) {
    mod.log("Android Auto TBT enlargement "+message);lastTrace=message;
   }
  }

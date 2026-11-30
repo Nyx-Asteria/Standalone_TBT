@@ -37,7 +37,7 @@ final class AndroidAuto {
             @Override
             protected void beforeHookedMethod(Param p) {
                 if (p.args[3] == Points.get(cl, "gpm.cluster_type.image", null)) p.args[3] = Points.get(cl, "gpm.cluster_type.enum", null);
-                AaInputTrace.record(app.context,"config",new Object[]{p.args[0],p.args[2],String.valueOf(p.args[3]),p.args[4],p.args[5],p.args[6]});
+                AaInputTrace.record(mod,app.context,"config",new Object[]{p.args[0],p.args[2],String.valueOf(p.args[3]),p.args[4],p.args[5],p.args[6]});
             }
         });
         mod.log("Android Auto TBT callback hooks enabled");
@@ -112,29 +112,23 @@ final class AndroidAuto {
         mod.hook(cl, "gpm.navigation_status.next_turn", new OnTurns() {
             @Override
             void run(AaTurns t, Object[] a) {
-                AaInputTrace.record(app.context,"turn",a);
-                mod.log("Android Auto TBT turn event=" + a[2] + " side=" + a[1] + " angle=" + a[4]);
-                mod.log("Android Auto TBT payload event=" + a[2] + " text=" + a[0]);
-                String previousState = t.rawStateSummary;
+                AaInputTrace.record(mod,app.context,"turn",a);
+                if (AaInputTrace.enabled(mod)) mod.log("Android Auto TBT turn event=" + a[2] + " side=" + a[1] + " angle=" + a[4]);
                 t.nextTurn((String) a[0], (Integer) a[1], (Integer) a[2], (Integer) a[4], (Integer) a[5]);
-                if (t.rawStateSummary != null && !t.rawStateSummary.equals(previousState))
-                    mod.log("Android Auto TBT raw state " + t.rawStateSummary);
-                if ((Integer) a[2] < 32)
-                    mod.log("Android Auto TBT output road=" + t.road);
             }
         });
         mod.hook(cl, "gpm.navigation_status.next_turn_distance", new OnTurns() {
             @Override
             void run(AaTurns t, Object[] a) {
-                AaInputTrace.record(app.context,"distance",a);
-                mod.log("Android Auto TBT distance meters=" + a[0] + " flags=" + a[3]);
+                AaInputTrace.record(mod,app.context,"distance",a);
+                if (AaInputTrace.enabled(mod)) mod.log("Android Auto TBT distance meters=" + a[0] + " flags=" + a[3]);
                 t.nextTurnDistance((Integer) a[0], (Integer) a[1], (Integer) a[2], (Integer) a[3]);
             }
         });
         mod.hook(cl, "gpm.navigation_status.status", new OnTurns() {
             @Override
             void run(AaTurns t, Object[] a) {
-                AaInputTrace.record(app.context,"status",a);
+                AaInputTrace.record(mod,app.context,"status",a);
                 mod.log("Android Auto TBT status=" + a[0]);
                 t.status((Integer) a[0]);
             }
