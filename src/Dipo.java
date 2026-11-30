@@ -63,7 +63,7 @@ public final class Dipo {
 
     static void error(String m, Throwable t) {
         String safe = SessionLogPolicy.sanitize(m + " error=" + t.getClass().getSimpleName());
-        mod.log(safe);
+        mod.error(safe, null);
         if (recording != null) recording.error(safe);
     }
 

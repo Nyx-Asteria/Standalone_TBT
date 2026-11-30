@@ -1,3 +1,7 @@
+# STBT 1.0 — preserve error severity
+
+8d9153a CI 46508542166 passed. Verified RC10 ModContext.error(message, null) retains Bridge.log level 6 without stack/body; use it for sanitized Dipo error sink rather than INFO. Session error recording unchanged. No other runtime changes. New CI pending. No release or vehicle validation.
+
 # STBT 1.0 — logging path correction (2026-11-30)
 
 Previous fefb760 CI 46505715181 passed. Review found ordinary SessionRecording hardcoded detail=true and Dipo.log/error synchronously appended a duplicate legacy CpInputTrace file even with diagnostic switch off. Wire detail flag into session writer on restart; basic lifecycle/error journal and USB retention/export unchanged. Remove active Dipo legacy flat-file writes, preserve old files and historical helper; do not delete previous evidence. Sanitize Dipo messages before both sinks; error log uses exception class rather than arbitrary Throwable body. Route-rich lane input/frame/detail, maneuver facility trace, junction trials and trip/ahead distance log calls now diagnostic-only; no maneuver/cluster logic changes. Basic route state and source milestones remain. Other AA/legacy trace call sites and full privacy audit remain outstanding; this is not a claim of all detailed logging disabled. CI adds structural checks, prior behavior suite retained. No version bump or release. NWP handoff 99612c6 confirms STBT independent, optional watchdog inactive without TBT_UP/CP_RG, no new integration required. Do not add competing guidance recovery. New CI pending.
