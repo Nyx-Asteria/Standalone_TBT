@@ -83,7 +83,7 @@ public final class AaEnlargement {
    trace("state="+display.state+" reason="+reason+" request="+leased+" geometry="+(geometry!=null)
        +" position="+(p!=null)+" threshold="+limit+" api="
        +Settings.Global.getString(context.getContentResolver(),"hmgapi_stock_navigation_status_v1"));
-   JunctionMatchTrace.record(context,"AA/"+token,now,meters,reason,display.state,frame,p,geometry);
+   JunctionMatchTrace.record(mod.settingBoolean("verbose_diagnostics",false),context,"AA/"+token,now,meters,reason,display.state,frame,p,geometry);
    if(frame==null){
     float[] round=RoundaboutEnlargement.draw("Android Auto",type,junction,side,hasExit,exit,null,meters,limit);
     if(round!=null){trace("state=rotary_direction_only reason="+reason);return round;}

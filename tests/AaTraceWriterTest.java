@@ -11,11 +11,13 @@ public final class AaTraceWriterTest {
         try{
             writer.offer(dir,"hmgapi-aa-input.log","first "+fields+"\n");
             writer.offer(dir,"hmgapi-aa-raw-packets.log","not allowed\n");
+            writer.junction(dir,"junction metadata\n");
             writer.shutdown();check(writer.await(5000));
             File target=new File(dir,"hmgapi-aa-input.log");
             String content=new String(Files.readAllBytes(target.toPath()),"UTF-8");
             check(content.contains("text_length=14")&&!content.contains("private body"));
             check(!new File(dir,"hmgapi-aa-raw-packets.log").exists());
+            check(new String(Files.readAllBytes(new File(dir,"hmgapi-junction-match.log").toPath()),"UTF-8").equals("junction metadata\n"));
             try(RandomAccessFile r=new RandomAccessFile(target,"rw")){r.setLength(AaTraceWriter.LIMIT);}
             AaTraceWriter.append(dir,target.getName(),"next\n");
             check(target.length()==5&&new File(dir,target.getName()+".1").length()==AaTraceWriter.LIMIT);

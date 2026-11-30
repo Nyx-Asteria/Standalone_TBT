@@ -741,7 +741,7 @@ final class CpTurns {
                             position==null?Double.NaN:position.longitude,
                             position==null?Double.NaN:position.latitude);
                     mapState="stock-map-"+mapDisplay.state;
-                    JunctionMatchTrace.record(context,turnToken,SystemClock.elapsedRealtime(),meters,
+                    JunctionMatchTrace.record(Dipo.diagnosticsEnabled(),context,turnToken,SystemClock.elapsedRealtime(),meters,
                             mapReason,mapDisplay.state,enlarged,position,geometry);
                 } catch(RuntimeException ignored) { /* Original TBT remains available. */ }
             }
@@ -1040,7 +1040,7 @@ final class CpTurns {
             if (!showingGuidance || tripOutput == null) return;
             tripOutput.run();
             if (!tripRefreshLogged) {
-                Dipo.log("CarPlay 1.0.5 trip refresh running");
+                Dipo.log("CarPlay trip refresh running");
                 tripRefreshLogged = true;
             }
             Dipo.turnsHandler.postDelayed(this, 750);

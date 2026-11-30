@@ -4,7 +4,7 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
 
 /** Bounded metadata-only diagnostic spool. Never calls arbitrary payload toString. */
-final class AaTraceWriter {
+public final class AaTraceWriter {
     static final int CAPACITY=128, LIMIT=2*1024*1024;
     private final AtomicLong dropped=new AtomicLong();
     private final ThreadPoolExecutor worker=new ThreadPoolExecutor(1,1,0L,TimeUnit.MILLISECONDS,
@@ -26,8 +26,9 @@ final class AaTraceWriter {
         if(args.length>24)b.append("\t[truncated]");
         return b.toString();
     }
+    public void junction(File dir,String row) { offer(dir,"hmgapi-junction-match.log",row); }
     void offer(final File dir,final String name,final String row){
-        if(dir==null||(!"hmgapi-aa-input.log".equals(name)&&!"hmgapi-tbt-output.log".equals(name)))return;
+        if(dir==null||(!"hmgapi-aa-input.log".equals(name)&&!"hmgapi-tbt-output.log".equals(name)&&!"hmgapi-junction-match.log".equals(name)))return;
         try{worker.execute(new Runnable(){public void run(){
             long lost=dropped.getAndSet(0);
             try{append(dir,name,(lost==0?"":"[diagnostic rows dropped="+lost+"]\n")+row);}
@@ -39,7 +40,8 @@ final class AaTraceWriter {
         File f=new File(dir,name);
         byte[] bytes=row.getBytes("UTF-8");
         if(bytes.length>8192)throw new IOException("oversized trace");
-        if(f.length()+bytes.length>LIMIT){
+        int limit="hmgapi-junction-match.log".equals(name)?1024*1024:LIMIT;
+        if(f.length()+bytes.length>limit){
             File old=new File(dir,name+".1");
             if(old.exists()&&!old.delete())throw new IOException("trace rotation");
             if(!f.renameTo(old))throw new IOException("trace rotation");
