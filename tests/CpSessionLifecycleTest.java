@@ -11,6 +11,14 @@ public final class CpSessionLifecycleTest {
         s.start(false, true); ok(!s.wireless() && !s.ignoreDisconnect(4));
         s.start(true, false); ok(!s.wireless() && !s.ignoreDisconnect(5));
         s.end(); ok(!s.active());
+        CpSessionLifecycle legacy=new CpSessionLifecycle();
+        long first=legacy.newRestart(); ok(legacy.restartCurrent(0,first));
+        legacy.cancelRestart(); ok(!legacy.restartCurrent(0,first));
+        s.start(true,true); int g=s.generation(); long a=s.newRestart();
+        ok(s.accepts(g)&&s.restartCurrent(g,a));
+        long next=s.newRestart(); ok(!s.restartCurrent(g,a)&&s.restartCurrent(g,next));
+        s.end(); ok(!s.accepts(g)&&!s.restartCurrent(g,next));
+        s.start(false,true); ok(!s.restartCurrent(g,next)&&s.accepts(s.generation()));
         System.out.println("CarPlay lifecycle: wireless bridge churn, finalization, wired and legacy fallback passed");
     }
 }

@@ -31,8 +31,8 @@ public final class Dipo {
     static final int RG_UPDATE = 120, RG_MANEUVER = 121, RG_LANES = 122;
     static final String[] RG_COMPONENTS = { "RouteGuidanceComponent0" };
 
-    private static SessionRecording recording;
-    private static SessionRecording thirdPartyJournal;
+    private static volatile SessionRecording recording;
+    private static volatile SessionRecording thirdPartyJournal;
     static ModContext mod;
     static LoadedApp app;
     static volatile IIap2Service iap2;
@@ -92,21 +92,23 @@ public final class Dipo {
         final boolean lifecycle = Points.has("dipo.carplay.session_finalized");
         if (lifecycle) {
             mod.hook(app.classLoader, "dipo.carplay.session_finalized", new MethodHook() {
+                private final java.util.Map<Param,Long> finalizationTokens = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<Param,Long>());
                 @Override protected void beforeHookedMethod(Param p) {
+                    finalizationTokens.put(p, recording == null ? 0L : recording.activeGeneration());
                     session.end();
-                    log("CarPlay: session finalized generation=" + session.generation());
+                    final int endedGeneration = session.generation();
+                    log("CarPlay: session finalized generation=" + endedGeneration);
 
                     if (recording != null) recording.record("session finalization entered");
                     if (thirdPartyJournal != null) thirdPartyJournal.end("session finalized");
                     post(new Runnable() { public void run() {
-                        if (!session.active()) turns.disconnected();
+                        if (!session.active() && session.generation() == endedGeneration) turns.disconnected();
                     }});
                 }
                 @Override protected void afterHookedMethod(Param p) {
-                    if (recording != null) {
-                        if (p.hasThrowable()) recording.error("session finalization threw");
-                        recording.end("session finalized");
-                    }
+                    Long token = finalizationTokens.remove(p);
+                    if (recording != null && token != null)
+                        recording.finishIfCurrent(token, "session finalized", p.hasThrowable() ? "session finalization threw" : null);
                 }
             });
             try {
@@ -156,6 +158,7 @@ public final class Dipo {
             @Override
             public void onServiceDisconnected(ComponentName name) {
                 iap2 = null;
+                cancelSourceRestart();
                 final int generation = session.generation();
                 post(new Runnable() {
                     @Override
@@ -287,10 +290,11 @@ public final class Dipo {
             @Override
             protected void beforeHookedMethod(Param p) {
                 if (OWN.get() != null) return;
+                final int generation = session.generation();
                 post(new Runnable() {
                     @Override
                     public void run() {
-                        turns.subscriptionStopped();
+                        if (session.accepts(generation) && mod.enabled()) turns.subscriptionStopped();
                     }
                 });
             }
@@ -324,6 +328,8 @@ public final class Dipo {
     }
 
     static void resumeRouteGuidance() {
+        int generation=session.generation();
+        if(!session.accepts(generation) || !mod.enabled())return;
         IIap2Service service=iap2;
         if(service==null){log("CarPlay: subscription recovery unavailable; iAP2 gone");return;}
         try {log("CarPlay: subscription recovery Start-only result="+
@@ -331,27 +337,38 @@ public final class Dipo {
         catch(Throwable error){error("CarPlay subscription recovery",error);}
     }
 
-    /** after a source change: Stop, then Start, so the phone sends its whole current state (the build's HmgApiRgRestart) */
+    static void cancelSourceRestart() { session.cancelRestart(); }
+
+    /** Called on the guidance worker: stop now, start after the established 200ms delay. */
     static void restartRouteGuidance() {
-        IIap2Service s = iap2;
-        if (s == null || !mod.enabled()) return;
+        final IIap2Service service = iap2;
         final int generation = session.generation();
+        if (service == null || !mod.enabled() || !session.accepts(generation)) return;
+        final long epoch = session.newRestart();
         OWN.set(Boolean.TRUE);
         try {
-            s.Iap2SvcStopRouteGuidanceUpdate(RG_COMPONENTS);
-            Thread.sleep(200);
-            if (session.generation() != generation || iap2 != s || !mod.enabled()) return;
-            s.Iap2SvcStartRouteGuidanceUpdate(RG_COMPONENTS, true, true);
+            service.Iap2SvcStopRouteGuidanceUpdate(RG_COMPONENTS);
         } catch (Throwable t) {
-            // the session went away meanwhile
+            error("CarPlay source refresh stop", t);
+            return;
         } finally {
             OWN.remove();
         }
+        turnsHandler.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (!session.restartCurrent(generation, epoch) || iap2 != service || !mod.enabled()) return;
+                OWN.set(Boolean.TRUE);
+                try { service.Iap2SvcStartRouteGuidanceUpdate(RG_COMPONENTS, true, true); }
+                catch (Throwable t) { error("CarPlay source refresh start", t); }
+                finally { OWN.remove(); }
+            }
+        }, 200);
     }
 
     /** HMG-API's iAP2 listener for route guidance: everything goes to CpTurns on its thread */
     static final class RgListener extends IIap2Listener.Stub {
         private int seenTypes;
+        private int seenGeneration = -1;
         private final String[] lastFields = new String[3];
         private final long[] lastTraceAt = new long[3];
         private int traceGeneration = -1;
@@ -402,6 +419,7 @@ public final class Dipo {
             // as DiPO's listener: component 2 isn't a session, and the bridge's own sessions end while wireless CarPlay runs
             log("CarPlay: iAP2 listener disconnected component=" + component + " preserved=" + session.ignoreDisconnect(component));
             if (session.ignoreDisconnect(component)) return;
+            cancelSourceRestart();
             final int generation = session.generation();
             post(new Runnable() {
                 @Override
@@ -418,8 +436,8 @@ public final class Dipo {
             post(new Runnable() {
                 @Override
                 public void run() {
-                    if (session.generation() != receivedGeneration || !mod.enabled()) return;
-                    if (receivedGeneration != 0 && !session.active()) return;
+                    if (!session.accepts(receivedGeneration) || !mod.enabled()) return;
+                    if (seenGeneration != receivedGeneration) { seenGeneration = receivedGeneration; seenTypes = 0; }
                     receivedPacketGeneration = receivedGeneration;
                     int typeBit = 1 << (what - RG_UPDATE);
                     if ((seenTypes & typeBit) == 0) {

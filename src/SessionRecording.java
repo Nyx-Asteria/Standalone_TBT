@@ -54,6 +54,12 @@ final class SessionRecording {
         String safe=policy.accept(level,category,message,SystemClock.elapsedRealtime());
         writer.record(generation,level,category,safe);
     }
+    synchronized long activeGeneration() { return active ? generation : 0L; }
+    synchronized void finishIfCurrent(long token,String reason,String error) {
+        if(!active || token!=generation)return;
+        if(error!=null)error(error);
+        end(reason);
+    }
     synchronized void end(String reason) {
         if(!active)return;
         active=false;previousEnd=System.currentTimeMillis();

@@ -40,7 +40,7 @@ import hmgapi.mods.projection.ProjectionTbt;
 final class CpTurns {
     final Context context;
     final Cluster cluster;
-    /** restarts the phone's route guidance updates (Stop, then Start) on a thread of its own */
+    /** requests serialized Stop/Start recovery on the guidance worker */
     final Runnable restart;
     /** component id -> its route guidance state (DiPO e/u.Al) */
     final LinkedHashMap<Integer, Update> updates = new LinkedHashMap<Integer, Update>();
@@ -574,11 +574,12 @@ final class CpTurns {
                 return;
             }
             if (was.equals(s)) return;
+            Dipo.cancelSourceRestart();
             Dipo.log("CarPlay: route guidance source changed from " + was + " to " + s + ", clearing turn-by-turn");
             stop("guidance source changed");
             if (explicitUnsupportedSource(g)) {
                 Dipo.log("CarPlay: source explicitly unsupported; source-switch refresh skipped");
-            } else if (restart != null) new Thread(restart, "hmgapi-cp-rg-restart").start();
+            } else if (restart != null) restart.run();
             return;
         }
     }
