@@ -1,12 +1,13 @@
 # Building Standalone TBT
 
-Requires JDK 11+ (Java 8 bytecode target), Android API 19 android.jar, Android SDK d8, zip, and the HMG-API source tree. Use the pinned Open-HMG/HMG-API RC10 source at daa083717f07565ba16dc8a4d26291b7d68d3bf4. The build expects its core/runtime/java and core/runtime/stubs directories. Upstream 1.0.5 release build checked against commit `9b57914818e93cf62887349b60dacbca83396bfe` (1.0.2 runtime).
+Requires JDK 17 (CI) (Java 8 bytecode target), Android API 19 android.jar, Android SDK d8, zip, and the HMG-API source tree. Use the pinned Open-HMG/HMG-API 1.1.0 final source at 03e6f251f9abb61b140ee46b4a29876ebd1de541. The build expects its core/runtime/java and core/runtime/stubs directories. Upstream 1.0.5 release build checked against commit `9b57914818e93cf62887349b60dacbca83396bfe` (1.0.2 runtime).
 
 ```sh
 export HMG_API=/path/to/HMG-API
 export ANDROID_JAR=/path/to/android-19/android.jar
 export D8=/path/to/android-sdk/build-tools/VERSION/d8
 export SIGNING_KEY=/private/path/to/author.key
+export EXPECTED_AUTHOR_UUID=<approved-NCPU-public-key-UUID>
 ./build.sh
 ```
 
@@ -30,10 +31,10 @@ Java regression tests are under tests/. Compile against the app classes, Android
 
 ## Installer
 
-The standard ZIP is the signed HMG-API update. A NEMESIS application wrapper includes this intact ZIP and the reviewed install/uninstall scripts from installer/. Build it with `python3 tools/build_application_package.py dist/standalone-tbt-1.0.0-rc.1.zip dist/standalone-tbt-1.0.0-rc.1-nemesis-package.zip`. tools/build_usb_installer.py wraps that application package in a separate type=install USB descriptor. Do not put an application descriptor directly at the USB root.
+The standard ZIP is the signed HMG-API update. A NEMESIS application wrapper includes this intact ZIP and the reviewed install/uninstall scripts from installer/. Build it with `python3 tools/build_application_package.py dist/standalone-tbt-1.0.0.zip dist/standalone-tbt-1.0.0-rc.1-nemesis-package.zip`. tools/build_usb_installer.py wraps that application package in a separate type=install USB descriptor. Do not put an application descriptor directly at the USB root.
 
 All release ZIPs use stored entries for compatibility with the target ZIP reader. Verify the HMG-API signature and ZIP CRCs after packaging. Keep signing keys, raw captures and stock binaries out of source archives.
 
 ## Release procedure
 
-Follow [RELEASE_PROCESS.md](RELEASE_PROCESS.md).
+For the active 1.0 branch, follow [SIGNING_HANDOFF.md](SIGNING_HANDOFF.md). Historical release process is not authorization to publish; current workflow creates internal artifacts only.

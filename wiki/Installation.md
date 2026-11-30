@@ -1,16 +1,10 @@
 # Installation and updates
 
-Requires HMG-API 1.0.2 or newer and a matching vehicle map showing `Hooks on (map checked)`.
+Requires HMG-API >=1.1.0 and a checked vehicle hook map. Use the owner-signed internal candidate from the exact source in [SIGNING_HANDOFF.md](../SIGNING_HANDOFF.md).
 
-## First installation of this fork
+1. Remove the original Phone Projection TBT (wired-carplay-tbt-lx2pe) through its installation manager, apply changes and restart. Do not install both.
+2. Disable integrated guidance in legacy WCP or Korea Projection, if present. With NWP 1.0, STBT remains independent.
+3. Back up settings/logs; if the installed standalone-tbt has a different author, remove it normally, apply and restart.
+4. Place the unopened signed standalone-tbt-1.0.0.zip in HMGAPI/updates on USB, use HMG-API Updates, apply and restart. Verify checksum and signer first.
 
-1. Remove the original Phone Projection TBT (`wired-carplay-tbt-lx2pe`) through its installation manager, apply changes and restart. Do not install both.
-2. Disable TBT in WCP or Korea Projection; apply and restart. Keep connectivity and audio features as needed.
-3. Once a signed fork build is available, extract only the outer `standalone-tbt-<version>-usb-install.zip`. Put its NEMESIS.data and inner application ZIP together at the USB root.
-4. Confirm installation in NEMESIS and restart. Check HMG-API hooks.
-
-## Updates
-
-Place the unopened `standalone-tbt-<version>.zip` in USB `HMGAPI/updates/`, check USB updates, apply and restart. Updates require the same fork signer. The NEMESIS application ZIP is not the outer USB installer. Never extract the inner ZIP.
-
-All five settings are in English. Save, apply and restart after changing them. See [features](Features.md). No signed fork release has yet been verified.
+The NEMESIS application wrapper is a separate artifact; not an outer USB installer. Never extract the inner signed mod or bypass signer checks. One opt-in diagnostic setting, default off, restart required. No public release or vehicle acceptance of this candidate yet.

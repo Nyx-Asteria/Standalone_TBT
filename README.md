@@ -17,7 +17,7 @@ Phone navigation on Hyundai/Kia Gen5W instrument clusters and HUDs, independent 
 
 Requires HMG-API >=1.1.0 and a checked vehicle hook map. Remove the original Phone Projection TBT package before installing this fork. Its new ID is `standalone-tbt`; the NEMESIS ID is `hmgapi.standalone-tbt`. This is a separate installation, not an update to the original signer or ID.
 
-When using Wireless CarPlay + Android Auto (WCP), disable WCP's **Integrated turn-by-turn** setting, apply and restart. Existing saved true values survive the default change, so explicitly check this setting after upgrading. Keep WCP's Wireless CarPlay master control enabled for wireless operation. The original standalone implementation has been reported working in that configuration on the US K5; the current candidate passes host build and policy CI; vehicle validation remains pending. Do not enable two navigation senders. This mod does not establish wireless connections.
+With legacy Wireless CarPlay + Android Auto (WCP), disable WCP's **Integrated turn-by-turn** setting, apply and restart. Existing saved true values survive the default change, so explicitly check this setting after upgrading. Keep WCP's Wireless CarPlay master control enabled for wireless operation. The original standalone implementation has been reported working in that configuration on the US K5; the current candidate passes host build and policy CI; vehicle validation remains pending. Do not enable two navigation senders. This mod does not establish wireless connections.
 
 See [installation](wiki/Installation.md) for package types. 1.0.0 is an internal signing candidate, not a public release. Use the Releases page for existing packages. With Nyx Wireless Projection 1.0, the standalone guidance sender remains independent; no integrated TBT setting or watchdog dependency is required.
 
@@ -29,7 +29,7 @@ Upstream 1.0.5 reported 39 Java and 10 Python tests, recorded-input replays, D8 
 
 ## Diagnostics and license
 
-Create `TBT-LOGS` at the USB root before reproducing a problem. Collect the entire folder; review location and route information before sharing. See [log guide](wiki/Logs-and-Issue-Reporting.md).
+Basic session logs and USB export are automatic. Enable the single diagnostic setting and restart before reproducing a detailed issue. Historical snapshots and opt-in stock-map research may contain route data. Collect the entire folder; review location and route information before sharing. See [log guide](wiki/Logs-and-Issue-Reporting.md).
 
 AGPL-3.0; see [LICENSE](LICENSE) and [NOTICE.txt](NOTICE.txt). Original authorship and third-party notices are retained. Proprietary engines, firmware, private captures and signing keys are not distributed.
 

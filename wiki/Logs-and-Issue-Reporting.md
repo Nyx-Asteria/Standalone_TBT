@@ -1,18 +1,12 @@
 # Logs and issue reporting
 
-1. Create `TBT-LOGS` at the USB root, connect the drive and reproduce the symptom.
-2. Collect the entire directory after export completes; include vehicle, full firmware, HMG-API/WCP/TBT versions, navigation app, wired/wireless transport and symptom time.
+Basic session lifecycle and USB export remain automatic. Insert USB; enable diagnostic logging and restart only for detailed reproduction. Collect TBT-LOGS after export completes; include vehicle, firmware, HMG-API/NWP/STBT versions, navigation app, wired/wireless transport and symptom time.
 
-| File | Contents |
-| --- | --- |
-| phone-projection-tbt.log, stock-guidance.log | Installed manifest, capture metadata and general logs |
-| export-status.txt | Export progress and secondary errors |
-| carplay-input.log, carplay-tbt-output.log | CarPlay input and vehicle output |
-| aa-input.log, aa-raw-packets.log, aa-tbt-output.log | AA input, raw packets and output |
-| stock-cluster-input.log, stock-tbt-output.log | Stock display and warnings |
-| aa-junction-match.log, junction-match.log, stock-road-graph.log | Geometry and matching diagnostics |
-| api-result.txt | Stock road API initialization |
+- Session and third-party bundles: completed session/error evidence, opt-in category traces, completion markers.
+- phone-projection-tbt.log, stock-guidance.log, export-status.txt: bounded snapshots, installed metadata and export state.
+- aa-input.log and output logs: optional metadata; old files may contain historical payload text.
+- aa-raw-packets.log and carplay-input.log: historical snapshots only; new active raw packet and legacy synchronous input capture retired.
+- junction-match.log and aa-junction-match.log: optional new metadata, historical files may include coordinates and geometry.
+- stock-road-graph.log and api-result.txt: optional stock research, may contain topology; old files retained.
 
-Some files may be absent depending on transport or active guidance. Rotated logs can include previous boots; finished=1 means export completed, not necessarily that navigation worked. Review location, road names and route details before sharing. Never post proprietary stock binaries or signing keys.
-
-[Report an issue](https://github.com/Nyx-Asteria/Standalone_TBT/issues)
+Existing snapshot exporter can include historical files even with diagnostics off; this is intentional retention, not proof that new diagnostics ran. The local bounded HMG-API logcat spool is filtered for STBT at export; retained historical/shared log data and opt-in traces should be reviewed before sharing. A completed marker is proof of exported bytes, not functional success. No proprietary binaries or signing keys in reports.

@@ -1,3 +1,7 @@
+# STBT 1.0.0 — final signing-review checkpoint
+
+Lifecycle 0668759 CI 46520728095 and junction 12747b2 CI 46520808097 passed; stock graph 0589fcf CI 46520893483 pending at inspection. Finalize active status, installation/build/log guidance, compatibility floor and release changelog, SIGNING_HANDOFF.md. No runtime changes in this docs checkpoint. Owner temporary NCPU signer approved; manual internal workflow only, default CI disposable. No public release, no signing key accessed, no vehicle verification. Sign only final exact commit after green CI. Historical evidence and limitations documented in DEVELOPMENT_STATUS.md. No cross-repo changes. No remaining known implementation blocker for planned acceptance testing; actual Apple/Google/AA, source-switch and lifecycle behavior still require owner test.
+
 # STBT — stock graph diagnostic review
 
 Gate stock graph API result and geometry journals, sample summary console messages and surveyed node text behind opt-in diagnostics. Live stock-map query, Settings publication and guidance remain unchanged. Old snapshots retained and may still be exported; opt-in graph journal includes route topology, so review before sharing. Correct misleading runtime version labels in stock API and app entry. Add structural CI gates for final lifecycle and junction/stock graph changes. CI pending; next final review documentation and CI verification. No owner signing or publication.
