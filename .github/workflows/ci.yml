@@ -36,6 +36,11 @@ jobs:
           import re
           declared={s['key'] for s in json.load(open('settings.json'))['settings']}
           assert declared=={'verbose_diagnostics'}
+          dipo=pathlib.Path('src/Dipo.java').read_text()
+          assert 'CpInputTrace.record' not in dipo
+          assert 'new SessionRecording(a.context, "stbt-session-bundles", false, m.settingBoolean("verbose_diagnostics", false))' in dipo
+          assert 'diagnosticCategories(true,false)' not in pathlib.Path('src/SessionRecording.java').read_text()
+          assert 'Dipo.detail("CarPlay: lane input root "' in pathlib.Path('src/CpTurns.java').read_text()
           assert not json.load(open('settings.json'))['settings'][0]['default']
           assert re.search(r'boolean experimentalEnabled\(\)\s*\{\s*return false;', pathlib.Path('src/Dipo.java').read_text())
           for f in pathlib.Path('src').rglob('*.java'):

@@ -49,18 +49,22 @@ public final class Dipo {
     /** set while HMG-API itself calls the iAP2 server (its own route guidance restart) */
     static final ThreadLocal<Boolean> OWN = new ThreadLocal<Boolean>();
 
+    static boolean diagnosticsEnabled() {
+        return mod != null && mod.settingBoolean("verbose_diagnostics", false);
+    }
+    static void detail(String m) {
+        if (diagnosticsEnabled()) log(m);
+    }
     static void log(String m) {
-        mod.log(m);
-
-        if (recording != null) recording.record(m);
-        if(app!=null)CpInputTrace.record(app.context,m);
+        String safe = SessionLogPolicy.sanitize(m);
+        mod.log(safe);
+        if (recording != null) recording.record(safe);
     }
 
     static void error(String m, Throwable t) {
-        mod.error(m, t);
-
-        if (recording != null) recording.error(m + " error=" + t.getClass().getSimpleName());
-        if(app!=null)CpInputTrace.record(app.context,m+" error="+t);
+        String safe = SessionLogPolicy.sanitize(m + " error=" + t.getClass().getSimpleName());
+        mod.log(safe);
+        if (recording != null) recording.error(safe);
     }
 
     public static void mapSettingsChanged(final ModContext context) {
@@ -74,11 +78,11 @@ public final class Dipo {
         mod = m;
         app = a;
         if (a.context != null && recording == null) {
-            try { recording = new SessionRecording(a.context, "stbt-session-bundles", false); }
+            try { recording = new SessionRecording(a.context, "stbt-session-bundles", false, m.settingBoolean("verbose_diagnostics", false)); }
             catch (Throwable t) { m.error("Directory session recorder unavailable", t); }
         }
         if (a.context != null && thirdPartyJournal == null && m.settingBoolean("verbose_diagnostics", false)) {
-            try { thirdPartyJournal = new SessionRecording(a.context, "stbt-third-party-bundles", true); }
+            try { thirdPartyJournal = new SessionRecording(a.context, "stbt-third-party-bundles", true, true); }
             catch (Throwable t) { m.error("Third-party navigation trace unavailable", t); }
         }
         turnByTurn();

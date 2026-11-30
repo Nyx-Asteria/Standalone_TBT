@@ -295,7 +295,7 @@ final class CpTurns {
         if (g == null) return;
         int[] components = componentIds(msg);
         if (components == null || components.length == 0) return;
-        Dipo.log("CarPlay: lane input root " + inputFields(g));
+        Dipo.detail("CarPlay: lane input root " + inputFields(g));
         int laneIndex = -1;
         int[] status = new int[8], a = new int[8], b = new int[8], c = new int[8];
         int possibleMask = 0, preferredMask = 0;
@@ -334,7 +334,7 @@ final class CpTurns {
         // 0x4B/0x4D are stock hipass/nonHipass masks, NOT usable/preferred lanes.
         // Per-direction possibility is already packed into f[3..10].
         int passable = Integer.bitCount(possibleMask);
-        Dipo.log("CarPlay: lane frame index=" + laneIndex
+        Dipo.detail("CarPlay: lane frame index=" + laneIndex
                 + " lanes=" + n + " passable=" + passable
                 + " statuses=" + java.util.Arrays.toString(java.util.Arrays.copyOf(status, n)));
         if (laneIndex < 0) return;
@@ -365,7 +365,7 @@ final class CpTurns {
             }
         }
         int[] encoded = LaneGlyphs.encode(receivedStatus, angles, highlight);
-        Dipo.log("CarPlay: lane detail inputStatus=" + receivedStatus
+        Dipo.detail("CarPlay: lane detail inputStatus=" + receivedStatus
                 + " angles=" + java.util.Arrays.toString(angles)
                 + " highlightedAngles=" + java.util.Arrays.toString(highlight)
                 + " inputFields=" + inputFields(g)
@@ -685,7 +685,7 @@ final class CpTurns {
                 + x.facilityTrace() + " next=" + (next == null ? "missing"
                         : next.type + "/" + next.exit + "/" + next.distance + next.facilityTrace());
         if (!trace.equals(lastTurnTrace)) {
-            Dipo.log("CarPlay 1.0.0-rc.1 turn " + trace);
+            Dipo.detail("CarPlay turn " + trace);
             lastTurnTrace = trace;
         }
         // Publish the name after the display frame below; some clusters gate names by display type.
@@ -756,7 +756,7 @@ final class CpTurns {
                     + " hasExit=" + x.hasExit + " roads=" + (x.angles == null ? 0 : x.angles.length)
                     + " matched=" + (enlarged != null)+" method="+mapState+" reason="+mapReason
                     +" frame="+(enlarged==null?"none":java.util.Arrays.toString(enlarged));
-            if (!trial.equals(lastJunctionTrial)) { Dipo.log("Phone junction " + trial); lastJunctionTrial=trial; }
+            if (!trial.equals(lastJunctionTrial)) { Dipo.detail("Phone junction " + trial); lastJunctionTrial=trial; }
         }
         } catch (RuntimeException | LinkageError error) {
             enlargementLinkageFailed=true;enlarged=null;mapDisplay.clear();
@@ -1124,7 +1124,7 @@ final class CpTurns {
                         arrivalType, arrivalFormat, 0f, -1, 0);
             }
         };
-        Dipo.log("CarPlay 1.0.5 trip distance=" + distance + " distanceErr=0 unit=" + distanceUnit);
+        Dipo.detail("CarPlay trip distance=" + distance + " distanceErr=0 unit=" + distanceUnit);
         tripOutput.run();
         Dipo.turnsHandler.removeCallbacks(refreshTrip);
         Dipo.turnsHandler.postDelayed(refreshTrip, 750);
@@ -1185,7 +1185,7 @@ final class CpTurns {
             String distance = "current=" + list[0] + " next=" + firstIndex + " distance="
                     + first.distance + " unit=" + first.unit + " position=" + first.no;
             if (!distance.equals(lastAheadDistance)) {
-                Dipo.log("TBT ahead distance " + distance);
+                Dipo.detail("TBT ahead distance " + distance);
                 lastAheadDistance = distance;
             }
             cluster.turnList(turns);

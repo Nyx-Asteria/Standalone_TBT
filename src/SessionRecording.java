@@ -14,11 +14,11 @@ final class SessionRecording {
     private boolean active;
     private final boolean focused;
 
-    SessionRecording(Context context, String folder, boolean focused) {
+    SessionRecording(Context context, String folder, boolean focused, boolean detail) {
         this.focused=focused;
-        policy=new SessionLogPolicy(SessionLogPolicy.diagnosticCategories(true,false));
+        policy=new SessionLogPolicy(SessionLogPolicy.diagnosticCategories(detail,false));
         writer=new SessionLogWriter(new File(context.getFilesDir(),folder),null,
-                SessionLogPolicy.diagnosticCategories(true,false),new SessionLogWriter.Health(){
+                SessionLogPolicy.diagnosticCategories(detail,false),new SessionLogWriter.Health(){
                     public void changed(String state){
                         // Independent of the session spool and its policy.
                         String message="Session recorder "+folder+": "+SessionLogPolicy.sanitize(state);
