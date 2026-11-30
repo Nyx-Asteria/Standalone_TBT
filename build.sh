@@ -28,7 +28,11 @@ cp -R recipes "$tmp/mod/"
 version=$(sed -n 's/.*"version": "\([^"]*\)".*/\1/p' mod.json)
 printf '%s\n' "$version" > "$tmp/mod/runtime-version.txt"
 java -cp "$tmp/runtime" hmgapi.engine.Signing sign "$tmp/mod" "$SIGNING_KEY"
-java -cp "$tmp/runtime" hmgapi.engine.Signing verify "$tmp/mod"
+if [ -n "${EXPECTED_AUTHOR_UUID:-}" ]; then
+    java -cp "$tmp/runtime" hmgapi.engine.Signing verify "$tmp/mod" "$EXPECTED_AUTHOR_UUID"
+else
+    java -cp "$tmp/runtime" hmgapi.engine.Signing verify "$tmp/mod"
+fi
 archive="$root/dist/standalone-tbt-$version.zip"
 (cd "$tmp/mod" && find . -type f | LC_ALL=C sort | zip -0 -q -X -D "$tmp/package.zip" -@)
 mv "$tmp/package.zip" "$archive"

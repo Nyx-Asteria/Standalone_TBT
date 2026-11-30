@@ -1,4 +1,4 @@
-# Standalone TBT — 1.0.0-rc.4 (development candidate)
+# Standalone TBT — 1.0.0 (internal candidate)
 
 Phone navigation on Hyundai/Kia Gen5W instrument clusters and HUDs, independent of the wireless connection mod. Based on [ch0iiih's Phone Projection TBT 1.0.5](https://github.com/ch0iiih/HMG_Phone_Projection_TBT), with English settings and a separate package identity.
 
@@ -15,11 +15,11 @@ Phone navigation on Hyundai/Kia Gen5W instrument clusters and HUDs, independent 
 
 ## Installation and coexistence
 
-Requires HMG-API >=1.1.0-rc.10 and a checked vehicle hook map. Remove the original Phone Projection TBT package before installing this fork. Its new ID is `standalone-tbt`; the NEMESIS ID is `hmgapi.standalone-tbt`. This is a separate installation, not an update to the original signer or ID.
+Requires HMG-API >=1.1.0 and a checked vehicle hook map. Remove the original Phone Projection TBT package before installing this fork. Its new ID is `standalone-tbt`; the NEMESIS ID is `hmgapi.standalone-tbt`. This is a separate installation, not an update to the original signer or ID.
 
 When using Wireless CarPlay + Android Auto (WCP), disable WCP's **Integrated turn-by-turn** setting, apply and restart. Existing saved true values survive the default change, so explicitly check this setting after upgrading. Keep WCP's Wireless CarPlay master control enabled for wireless operation. The original standalone implementation has been reported working in that configuration on the US K5; the current candidate passes host build and policy CI; vehicle validation remains pending. Do not enable two navigation senders. This mod does not establish wireless connections.
 
-See [installation](wiki/Installation.md) for package types. RC4 is not yet published. Use the Releases page for existing packages.
+See [installation](wiki/Installation.md) for package types. 1.0.0 is an internal signing candidate, not a public release. Use the Releases page for existing packages. With Nyx Wireless Projection 1.0, the standalone guidance sender remains independent; no integrated TBT setting or watchdog dependency is required.
 
 ## Compatibility and development
 

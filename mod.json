@@ -1,8 +1,8 @@
 {
   "id": "standalone-tbt",
   "name": "Standalone TBT",
-  "version": "1.0.0-rc.4",
-  "hmgapi": ">=1.1.0-rc.10",
+  "version": "1.0.0",
+  "hmgapi": ">=1.1.0",
   "authors": [
     "ch0iiih",
     "Nyx-Asteria"
@@ -54,7 +54,12 @@
       "restart": true
     },
     {
-      "name": "stbt-session-export", "jar": "hooks.jar", "class": "hmgapi.mods.sessionexport.SessionExporter", "args": ["stbt"],
+      "name": "stbt-session-export",
+      "jar": "hooks.jar",
+      "class": "hmgapi.mods.sessionexport.SessionExporter",
+      "args": [
+        "stbt"
+      ],
       "user": "root",
       "start": "android",
       "restart": true

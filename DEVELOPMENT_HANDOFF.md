@@ -1,3 +1,7 @@
+# STBT 1.0.0 — stable metadata and signing path
+
+Prior e60138b CI 46511134628 passed. Owner approved signer migration to temporary NCPU key and internal signing handoff. Set mod and NEMESIS version 1.0.0 and final HMG-API floor 1.1.0; source CI and signing pin final SDK 03e6f251 (NWP verified catalogue continuity from RC10). Replace automatic release workflow with manual internal signing, mandatory expected UUID, no publication permission. Preserve ID, behavior, attribution, native recipes and logging. Add full changelog and SIGNING_HANDOFF.md. No key accessed or signing run; CI pending, vehicle validation outstanding. Other historical status docs retain their historical scope.
+
 # STBT AA diagnostics — unpublished build correction
 
 Initial unpublished checkpoint 6ba9667 failed package compilation in CI 46510699128: two ProjectionTrapBar call sites still used the old AaInputTrace signature; policy tests passed. Update both call sites and gate its optional per-frame console trace, preserve stock replay and error paths. Add structural regression against old call signature. Amend with expected-head lease, no published refs affected. Fresh CI pending.

@@ -94,7 +94,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: Open-HMG/HMG-API
-          ref: daa083717f07565ba16dc8a4d26291b7d68d3bf4
+          ref: 03e6f251f9abb61b140ee46b4a29876ebd1de541
           path: .hmgapi-src
           persist-credentials: false
       - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78

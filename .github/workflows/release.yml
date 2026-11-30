@@ -1,20 +1,17 @@
-name: Release
+name: Sign internal candidate
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   policy:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Release standalone ')
+    if: github.ref == 'refs/heads/1.0'
     uses: ./.github/workflows/ci.yml
 
   release:
     needs: policy
-    environment: release
     permissions:
-      contents: write
+      contents: read
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -23,7 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: Open-HMG/HMG-API
-          ref: daa083717f07565ba16dc8a4d26291b7d68d3bf4
+          ref: 03e6f251f9abb61b140ee46b4a29876ebd1de541
           path: .hmgapi-src
           persist-credentials: false
       - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78
@@ -40,6 +37,7 @@ jobs:
         env:
           MOD_KEY: ${{ secrets.MOD_KEY }}
           MOD_KEY_PUB: ${{ secrets.MOD_KEY_PUB }}
+          EXPECTED_AUTHOR_UUID: ${{ vars.NCPU_SIGNER_UUID }}
         run: |
           export HMG_API="$PWD/.hmgapi-src"
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-19/android.jar"
@@ -75,7 +73,8 @@ jobs:
           pathlib.Path(str(key)+".pub").write_bytes(normalize("MOD_KEY_PUB", False))
           PY
           unset MOD_KEY MOD_KEY_PUB
-          test "$(java -cp "$RUNNER_TEMP/runtime" hmgapi.engine.Signing uuid "$SIGNING_KEY.pub")" = "d515981b-afc8-8230-ae0f-62d32de366bc"
+          test -n "$EXPECTED_AUTHOR_UUID"
+          test "$(java -cp "$RUNNER_TEMP/runtime" hmgapi.engine.Signing uuid "$SIGNING_KEY.pub")" = "$EXPECTED_AUTHOR_UUID"
           sh build.sh
       - name: Remove signing material
         if: always()
@@ -88,12 +87,11 @@ jobs:
           test "$(unzip -p "$archive" runtime-version.txt)" = "$version"
           python3 tools/build_application_package.py "$archive" "dist/standalone-tbt-$version-nemesis-package.zip"
           unzip -t "dist/standalone-tbt-$version-nemesis-package.zip"
-      - name: Publish verified release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Hash internal artifacts
         run: |
-          version=$(python3 -c 'import json;print(json.load(open("mod.json"))["version"])')
-          notes="RELEASE-v$version.md"
-          test -s "$notes"
-          (cd dist && sha256sum *.zip > SHA256SUMS)
-          gh release create "v$version" --target "$GITHUB_SHA" --draft=false --prerelease=false --latest=true --title "Standalone TBT $version" --notes-file "$notes" dist/*.zip dist/SHA256SUMS
+          (cd dist && sha256sum *.zip > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: standalone-tbt-SIGNED-INTERNAL-${{ github.sha }}
+          path: dist/*
+          if-no-files-found: error
