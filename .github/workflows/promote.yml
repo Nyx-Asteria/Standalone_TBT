@@ -1,6 +1,9 @@
 name: Release — promote signed 1.0.0
 on:
   workflow_dispatch:
+  push:
+    branches: ['1.0']
+    paths: ['docs/release-requests/v1.0.0.txt']
 permissions:
   contents: write
   actions: read
@@ -27,13 +30,18 @@ jobs:
         run: |
           set -euo pipefail
           test -f artwork/icon.png && test -f artwork/tile.png
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            grep -Fx 'publish=v1.0.0-testing-prerelease' docs/release-requests/v1.0.0.txt
+            grep -Fx "signed_source=$SIGNED_SOURCE" docs/release-requests/v1.0.0.txt
+          fi
           git fetch --no-tags --depth=1 origin "$SIGNED_SOURCE"
           git diff --exit-code "$SIGNED_SOURCE" HEAD -- . \
             ':(exclude).github/workflows/artwork.yml' \
             ':(exclude).github/workflows/ci.yml' \
             ':(exclude).github/workflows/promote.yml' \
             ':(exclude)README.md' ':(exclude)Spark-Manifest.json' \
-            ':(exclude)artwork/**' ':(exclude)docs/PUBLIC-RELEASE-1.0.0.md'
+            ':(exclude)artwork/**' ':(exclude)docs/PUBLIC-RELEASE-1.0.0.md' \
+            ':(exclude)docs/release-requests/v1.0.0.txt'
           if gh release view v1.0.0 >/dev/null 2>&1; then
             echo "Release already exists"; exit 1
           fi

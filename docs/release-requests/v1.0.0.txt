@@ -1,0 +1,2 @@
+publish=v1.0.0-testing-prerelease
+signed_source=c6703cf37f0b9d9f974f56216b9d28fa22cca030
