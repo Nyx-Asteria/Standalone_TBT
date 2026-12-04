@@ -22,7 +22,23 @@ def glyph(color):
         d.line(p+[p[0]],fill=color,width=20,joint="curve")
     return im
 amber="#FFB914"
-glyph(amber).resize((256,256),Image.Resampling.LANCZOS).save(root/"icon.png")
+# Continuous-corner superellipse; transparent outside the app silhouette.
+def app_surface(color):
+    from math import sin,cos,pi,copysign
+    im=Image.new("RGBA",(1024,1024))
+    d=ImageDraw.Draw(im)
+    p=[]
+    for i in range(721):
+        t=2*pi*i/720
+        c,s=cos(t),sin(t)
+        p.append((512+496*copysign(abs(c)**0.5,c),512+496*copysign(abs(s)**0.5,s)))
+    d.polygon(p,fill=color)
+    return im
+im=app_surface("#303236")
+g=glyph(amber).resize((780,780),Image.Resampling.LANCZOS)
+g=g.crop(g.getbbox())
+im.alpha_composite(g,((1024-g.width)//2,(1024-g.height)//2))
+im.resize((256,256),Image.Resampling.LANCZOS).save(root/"icon.png")
 tile=Image.new("RGBA",(600,200),amber)
 tile.alpha_composite(glyph("#191919").resize((176,176),Image.Resampling.LANCZOS),(12,12))
 d=ImageDraw.Draw(tile)
