@@ -25,6 +25,19 @@
       "packages": [
         "standalone-tbt"
       ]
+    },
+    {
+      "assetPattern": "standalone-tbt-1.0.0-hmgapi-usb.zip",
+      "format": "wrapper",
+      "packages": [
+        "standalone-tbt"
+      ],
+      "members": [
+        {
+          "package": "standalone-tbt",
+          "path": "HMGAPI/updates/standalone-tbt-1.0.0.zip"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,129 @@
+name: Release — promote signed 1.0.0
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: stbt-public-release
+  cancel-in-progress: false
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/1.0'
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SIGNED_SOURCE: c6703cf37f0b9d9f974f56216b9d28fa22cca030
+      SIGNED_RUN: '46542322646'
+      ARTIFACT_ID: '15436418414'
+      ARTIFACT_SHA256: 7c783d903e19c557329c6a27a3d93d97a9e61ebeb1747757bd9b3562d4848af0
+      PACKAGE_SHA256: 5a2e63ad25f312a5238c8b1cfbea9f657541da281e18e15f7f717b9309e309e0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify source and release eligibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f artwork/icon.png && test -f artwork/tile.png
+          git fetch --no-tags --depth=1 origin "$SIGNED_SOURCE"
+          git diff --exit-code "$SIGNED_SOURCE" HEAD -- . \
+            ':(exclude).github/workflows/artwork.yml' \
+            ':(exclude).github/workflows/ci.yml' \
+            ':(exclude).github/workflows/promote.yml' \
+            ':(exclude)README.md' ':(exclude)Spark-Manifest.json' \
+            ':(exclude)artwork/**' ':(exclude)docs/PUBLIC-RELEASE-1.0.0.md'
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "Release already exists"; exit 1
+          fi
+          tags=$(git ls-remote --tags origin refs/tags/v1.0.0)
+          test -z "$tags"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SIGNED_RUN" > "$RUNNER_TEMP/run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SIGNED_RUN/artifacts" > "$RUNNER_TEMP/artifacts.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          t = Path(os.environ["RUNNER_TEMP"])
+          run = json.loads((t/"run.json").read_text())
+          assert run["head_sha"] == os.environ["SIGNED_SOURCE"]
+          assert run["head_branch"] == "1.0"
+          assert run["status"] == "completed" and run["conclusion"] == "success"
+          artifacts = json.loads((t/"artifacts.json").read_text())["artifacts"]
+          a, = [a for a in artifacts if a["id"] == int(os.environ["ARTIFACT_ID"])]
+          assert not a["expired"]
+          assert a["name"] == "standalone-tbt-SIGNED-INTERNAL-" + os.environ["SIGNED_SOURCE"]
+          assert a["digest"] == "sha256:" + os.environ["ARTIFACT_SHA256"]
+          PY
+      - name: Download original signed artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/stbt-signed.zip"
+          echo "$ARTIFACT_SHA256  $RUNNER_TEMP/stbt-signed.zip" | sha256sum -c -
+      - name: Verify exact packages and prepare USB distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, re, zipfile
+          from pathlib import Path
+          n = "standalone-tbt-1.0.0.zip"
+          installer = "standalone-tbt-1.0.0-nemesis-package.zip"
+          usb = "standalone-tbt-1.0.0-hmgapi-usb.zip"
+          expected = {n, installer, "SHA256SUMS"}
+          d = Path("dist")
+          d.mkdir(exist_ok=False)
+          with zipfile.ZipFile(Path(os.environ["RUNNER_TEMP"])/"stbt-signed.zip") as z:
+              assert len(z.namelist()) == len(expected) and set(z.namelist()) == expected
+              assert z.testzip() is None
+              for name in expected:
+                  (d/name).write_bytes(z.read(name))
+          checks = {}
+          for line in (d/"SHA256SUMS").read_text().splitlines():
+              match = re.fullmatch(r"([0-9a-f]{64}) [ *](?:\./)?([^/]+)", line)
+              assert match, line
+              digest, name = match.groups()
+              assert name not in checks
+              checks[name] = digest
+          assert set(checks) == {n, installer}
+          def digest(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          for name, sha in checks.items():
+              assert digest(d/name) == sha
+          assert digest(d/n) == os.environ["PACKAGE_SHA256"]
+          with zipfile.ZipFile(d/n) as z:
+              assert z.testzip() is None
+              m = json.loads(z.read("mod.json"))
+              assert (m["id"], m["version"], m["name"]) == ("standalone-tbt", "1.0.0", "Standalone TBT")
+              assert z.read("runtime-version.txt").decode().strip() == "1.0.0"
+          with zipfile.ZipFile(d/installer) as z:
+              assert z.testzip() is None
+              assert z.namelist().count("mod/package.zip") == 1
+              assert z.read("mod/package.zip") == (d/n).read_bytes()
+          member = "HMGAPI/updates/" + n
+          with zipfile.ZipFile(d/usb, "w", zipfile.ZIP_STORED) as z:
+              z.write(d/n, member)
+          with zipfile.ZipFile(d/usb) as z:
+              assert z.testzip() is None and z.namelist() == [member]
+              assert z.read(member) == (d/n).read_bytes()
+          manifest = json.loads(Path("Spark-Manifest.json").read_text())
+          assert any(x["assetPattern"] == usb and x["format"] == "wrapper" and x["members"] == [{"package":"standalone-tbt","path":member}] for x in manifest["distribution"])
+          (d/"SHA256SUMS").write_text("".join(f"{digest(d/name)}  {name}\n" for name in sorted([n, installer, usb])))
+          (d/"BUILD-PROVENANCE.txt").write_text(
+              f"source_commit={os.environ['SIGNED_SOURCE']}\n"
+              f"signing_run={os.environ['SIGNED_RUN']}\n"
+              f"artifact_id={os.environ['ARTIFACT_ID']}\n"
+              f"artifact_sha256={os.environ['ARTIFACT_SHA256']}\n"
+              f"standalone_sha256={os.environ['PACKAGE_SHA256']}\n"
+              "expected_author_uuid=e3d2f300-2896-8a8b-ad51-107fa116267d\n"
+              "verification=original successful signing run and exact pinned artifact/package digests\n")
+          PY
+          (cd dist && sha256sum -c SHA256SUMS)
+      - name: Publish testing prerelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create v1.0.0 dist/*.zip dist/SHA256SUMS dist/BUILD-PROVENANCE.txt \
+            --target "$GITHUB_SHA" --title "Standalone Turn By Turn 1.0.0" \
+            --notes-file docs/PUBLIC-RELEASE-1.0.0.md --prerelease --latest=false
