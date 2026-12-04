@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/Nyx-Asteria/Standalone_TBT",
+  "packages": [
+    {
+      "id": "standalone-tbt",
+      "internalId": "standalone-tbt",
+      "name": "Standalone Turn By Turn",
+      "author": "ch0iiih",
+      "forkBy": "Nyx-Asteria",
+      "upstreamRepository": "https://github.com/ch0iiih/HMG_Phone_Projection_TBT",
+      "description": "Turn-by-turn navigation from Apple CarPlay and Android Auto on the vehicle's instrument cluster and head-up display, independent of wireless projection packages.",
+      "conflicts": [
+        "wired-carplay-tbt-lx2pe"
+      ],
+      "icon": "artwork/icon.png",
+      "tile": "artwork/tile.png",
+      "previews": []
+    }
+  ],
+  "distribution": [
+    {
+      "assetPattern": "standalone-tbt-1.0.0.zip",
+      "format": "standalone",
+      "packages": [
+        "standalone-tbt"
+      ]
+    }
+  ]
+}

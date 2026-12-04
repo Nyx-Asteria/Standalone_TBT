@@ -1,8 +1,12 @@
-# Standalone TBT — 1.0.0 (internal candidate)
+<p align="center"><img src="artwork/tile.png" alt="Standalone Turn By Turn" width="600"></p>
 
 Phone navigation on Hyundai/Kia Gen5W instrument clusters and HUDs, independent of the wireless connection mod. Based on [ch0iiih's Phone Projection TBT 1.0.5](https://github.com/ch0iiih/HMG_Phone_Projection_TBT), with English settings and a separate package identity.
 
 [Features](wiki/Features.md) · [Installation](wiki/Installation.md) · [Compatibility](COMPATIBILITY.md) · [Troubleshooting](wiki/Troubleshooting.md) · [Build](BUILD.md) · [Releases](https://github.com/Nyx-Asteria/Standalone_TBT/releases)
+
+## SPARK support
+
+Add [this repository](https://github.com/Nyx-Asteria/Standalone_TBT) in [SPARK](https://github.com/Nyx-Asteria/HMG-API-Utilities), or download and import [Spark-Manifest.json](Spark-Manifest.json). Manual installation remains supported. Display branding does not change the signed standalone-tbt package identity.
 
 ## Features
 
