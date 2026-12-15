@@ -72,23 +72,23 @@
       "logs": [
         {
           "id": "stbt",
-          "name": "Standalone TBT snapshots",
+          "name": "Standalone TBT",
           "files": [
             {
               "id": "projection",
-              "directory": "TBT-LOGS",
+              "directory": "STBT_Logs",
               "pattern": "phone-projection-tbt.log",
               "type": "detailed"
             },
             {
               "id": "guidance",
-              "directory": "TBT-LOGS",
+              "directory": "STBT_Logs",
               "pattern": "stock-guidance.log",
               "type": "diagnostic"
             },
             {
               "id": "export",
-              "directory": "TBT-LOGS",
+              "directory": "STBT_Logs",
               "pattern": "export-status.txt",
               "type": "other"
             }
@@ -101,6 +101,131 @@
                 "projection",
                 "guidance",
                 "export"
+              ]
+            }
+          ],
+          "severityMappings": {
+            "status": [
+              "[Status]"
+            ],
+            "warning": [
+              "[Warning]"
+            ],
+            "error": [
+              "[Error]"
+            ]
+          }
+        },
+        {
+          "id": "session",
+          "name": "Navigation sessions",
+          "files": [
+            {
+              "id": "short",
+              "directory": "STBT_Logs/{session}",
+              "pattern": "summary.txt",
+              "type": "short",
+              "name": "Session summary"
+            },
+            {
+              "id": "long",
+              "directory": "STBT_Logs/{session}",
+              "pattern": "session.log",
+              "type": "detailed",
+              "name": "Detailed session"
+            },
+            {
+              "id": "errors",
+              "directory": "STBT_Logs/{session}",
+              "pattern": "errors.log",
+              "type": "diagnostic",
+              "name": "Warnings and errors"
+            },
+            {
+              "id": "diagnostics",
+              "directory": "STBT_Logs/{session}/diagnostics",
+              "pattern": "*.log",
+              "type": "diagnostic",
+              "name": "Category diagnostics"
+            }
+          ],
+          "severityMappings": {
+            "status": [
+              "[Status]"
+            ],
+            "warning": [
+              "[Warning]"
+            ],
+            "error": [
+              "[Error]"
+            ]
+          },
+          "exportGroups": [
+            {
+              "id": "session",
+              "name": "Complete session",
+              "files": [
+                "short",
+                "long",
+                "errors",
+                "diagnostics"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "third-party",
+          "name": "Third-party navigation",
+          "files": [
+            {
+              "id": "short",
+              "directory": "STBT_Logs/third-party-navigation/{session}",
+              "pattern": "summary.txt",
+              "type": "short",
+              "name": "Session summary"
+            },
+            {
+              "id": "long",
+              "directory": "STBT_Logs/third-party-navigation/{session}",
+              "pattern": "session.log",
+              "type": "detailed",
+              "name": "Detailed session"
+            },
+            {
+              "id": "errors",
+              "directory": "STBT_Logs/third-party-navigation/{session}",
+              "pattern": "errors.log",
+              "type": "diagnostic",
+              "name": "Warnings and errors"
+            },
+            {
+              "id": "diagnostics",
+              "directory": "STBT_Logs/third-party-navigation/{session}/diagnostics",
+              "pattern": "*.log",
+              "type": "diagnostic",
+              "name": "Category diagnostics"
+            }
+          ],
+          "severityMappings": {
+            "status": [
+              "[Status]"
+            ],
+            "warning": [
+              "[Warning]"
+            ],
+            "error": [
+              "[Error]"
+            ]
+          },
+          "exportGroups": [
+            {
+              "id": "session",
+              "name": "Complete session",
+              "files": [
+                "short",
+                "long",
+                "errors",
+                "diagnostics"
               ]
             }
           ]
