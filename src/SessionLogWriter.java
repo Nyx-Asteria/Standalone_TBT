@@ -200,9 +200,13 @@ final class SessionLogWriter {
         sync();
         failure=null;
     }
+    static String displayLine(long at,String raw) {
+        String severity=raw.startsWith("ERROR ")?"[Error]":raw.startsWith("WARN ")?"[Warning]":"[Status]";
+        return severity+" "+new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS",Locale.US).format(new Date(at))+" "+at+" "+raw;
+    }
     private void append(Event e) throws IOException {
         summarize(e);
-        byte[] b=(e.time+" "+e.text+"\n").getBytes("UTF-8");
+        byte[] b=(displayLine(e.time,e.text)+"\n").getBytes("UTF-8");
         if(written+diagnosticBytes+b.length <= MAX_SESSION-ERROR_RESERVE-65536) { normal.write(b); written+=b.length; }
         else suppressed++;
         if(e.important && errorBytes+b.length<=ERROR_RESERVE) { errors.write(b); errorBytes+=b.length; }
@@ -232,7 +236,7 @@ final class SessionLogWriter {
         else if(s.contains("[milestone] guidance_eligible"))key="guidance_eligible";
         else if(s.contains("[milestone] guidance_received"))key="guidance_received";
         else if(e.important)key="last_"+e.category.name().toLowerCase(Locale.US)+"_warning";
-        if(key!=null)milestones.put(key,e.time+" "+(s.length()>512?s.substring(0,512):s));
+        if(key!=null)milestones.put(key,displayLine(e.time,s.length()>512?s.substring(0,512):s));
     }
     private void sync() throws IOException {
         if(normal!=null) { normal.flush(); normal.getFD().sync(); }
