@@ -15,29 +15,171 @@
       ],
       "icon": "artwork/icon.png",
       "tile": "artwork/tile.png",
-      "previews": []
+      "previews": [],
+      "longDescription": "Independent wired and wireless phone navigation guidance for compatible instrument clusters and HUDs. Supports received maneuvers, lane guidance, road names and arrival information; stock-map enlargement remains experimental. Does not establish wireless projection connections.",
+      "categories": [
+        "nyx-asteria",
+        "hmg-api",
+        "phone-projection",
+        "navigation"
+      ],
+      "tags": [
+        "CarPlay",
+        "Android Auto",
+        "Turn-by-Turn",
+        "Cluster",
+        "HUD"
+      ],
+      "lifecycle": {
+        "status": "experimental"
+      },
+      "compatibleFrameworks": [
+        {
+          "id": "hmgapi",
+          "version": ">=1.1.0"
+        }
+      ],
+      "documentation": [
+        {
+          "label": "Official documentation",
+          "url": "https://github.com/Nyx-Asteria/Standalone_TBT#readme"
+        },
+        {
+          "label": "Release downloads",
+          "url": "https://github.com/Nyx-Asteria/Standalone_TBT/releases"
+        },
+        {
+          "label": "Log collection guide",
+          "url": "https://github.com/Nyx-Asteria/Standalone_TBT/blob/1.0/wiki/Logs-and-Issue-Reporting.md"
+        }
+      ],
+      "support": [
+        {
+          "label": "Report an issue",
+          "url": "https://github.com/Nyx-Asteria/Standalone_TBT/issues"
+        }
+      ],
+      "installationWarnings": [
+        "Remove the original Phone Projection TBT package before installing this fork.",
+        "Do not enable two navigation senders. With legacy WCP, disable integrated turn-by-turn, apply and restart; NWP requires no such setting.",
+        "Parked vehicle acceptance remains pending. Review route/location data before sharing diagnostic exports."
+      ],
+      "requiredEquipment": [
+        "Compatible instrument cluster or HUD",
+        "Checked vehicle hook map"
+      ],
+      "license": "AGPL-3.0",
+      "logs": [
+        {
+          "id": "stbt",
+          "name": "Standalone TBT snapshots",
+          "files": [
+            {
+              "id": "projection",
+              "directory": "TBT-LOGS",
+              "pattern": "phone-projection-tbt.log",
+              "type": "detailed"
+            },
+            {
+              "id": "guidance",
+              "directory": "TBT-LOGS",
+              "pattern": "stock-guidance.log",
+              "type": "diagnostic"
+            },
+            {
+              "id": "export",
+              "directory": "TBT-LOGS",
+              "pattern": "export-status.txt",
+              "type": "other"
+            }
+          ],
+          "exportGroups": [
+            {
+              "id": "snapshots",
+              "name": "Diagnostic snapshots",
+              "files": [
+                "projection",
+                "guidance",
+                "export"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "distribution": [
     {
-      "assetPattern": "standalone-tbt-1.0.0.zip",
+      "assetPattern": "standalone-tbt-*0.zip",
       "format": "standalone",
       "packages": [
         "standalone-tbt"
       ]
     },
     {
-      "assetPattern": "standalone-tbt-1.0.0-hmgapi-usb.zip",
-      "format": "wrapper",
+      "assetPattern": "standalone-tbt-*1.zip",
+      "format": "standalone",
       "packages": [
         "standalone-tbt"
-      ],
-      "members": [
-        {
-          "package": "standalone-tbt",
-          "path": "HMGAPI/updates/standalone-tbt-1.0.0.zip"
-        }
+      ]
+    },
+    {
+      "assetPattern": "standalone-tbt-*2.zip",
+      "format": "standalone",
+      "packages": [
+        "standalone-tbt"
+      ]
+    },
+    {
+      "assetPattern": "standalone-tbt-*3.zip",
+      "format": "standalone",
+      "packages": [
+        "standalone-tbt"
+      ]
+    },
+    {
+      "assetPattern": "standalone-tbt-*4.zip",
+      "format": "standalone",
+      "packages": [
+        "standalone-tbt"
+      ]
+    },
+    {
+      "assetPattern": "standalone-tbt-*5.zip",
+      "format": "standalone",
+      "packages": [
+        "standalone-tbt"
+      ]
+    },
+    {
+      "assetPattern": "standalone-tbt-*6.zip",
+      "format": "standalone",
+      "packages": [
+        "standalone-tbt"
+      ]
+    },
+    {
+      "assetPattern": "standalone-tbt-*7.zip",
+      "format": "standalone",
+      "packages": [
+        "standalone-tbt"
+      ]
+    },
+    {
+      "assetPattern": "standalone-tbt-*8.zip",
+      "format": "standalone",
+      "packages": [
+        "standalone-tbt"
+      ]
+    },
+    {
+      "assetPattern": "standalone-tbt-*9.zip",
+      "format": "standalone",
+      "packages": [
+        "standalone-tbt"
       ]
     }
-  ]
+  ],
+  "maintainer": "Nyx-Asteria",
+  "manifestVersion": 2
 }
