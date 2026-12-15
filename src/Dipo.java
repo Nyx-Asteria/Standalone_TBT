@@ -57,13 +57,13 @@ public final class Dipo {
     }
     static void log(String m) {
         String safe = SessionLogPolicy.sanitize(m);
-        mod.log(safe);
+        mod.log("[Status] "+new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS",java.util.Locale.US).format(new java.util.Date())+" "+safe);
         if (recording != null) recording.record(safe);
     }
 
     static void error(String m, Throwable t) {
         String safe = SessionLogPolicy.sanitize(m + " error=" + t.getClass().getSimpleName());
-        mod.error(safe, null);
+        mod.error("[Error] "+new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS",java.util.Locale.US).format(new java.util.Date())+" "+safe, null);
         if (recording != null) recording.error(safe);
     }
 
