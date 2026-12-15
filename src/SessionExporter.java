@@ -49,7 +49,7 @@ public final class SessionExporter {
             throw new IllegalArgumentException("expected wcp or stbt");
         boolean wcp = "wcp".equals(args[0]);
         File files = new File("/data/data/com.daudio.app.dipo/files");
-        String prefix = wcp ? "WCP-LOGS" : "TBT-LOGS";
+        String prefix = wcp ? "WCP-LOGS" : "STBT_Logs";
         String previous = "";
         while (true) {
             String error = "";
@@ -268,7 +268,7 @@ public final class SessionExporter {
             published = true;
             flushDirectory(dest, guard);
             complete(target, expected, guard, false);
-            System.out.println("Verified export: " + target.getName());
+            System.out.println("[Status] "+new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS",java.util.Locale.US).format(new java.util.Date())+" Verified export: " + target.getName());
         } finally {
             if (!published) {
                 try { guard.check(); part.delete(); } catch (IOException ignored) { /* Never clean up on a different mount. */ }
