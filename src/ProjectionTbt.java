@@ -53,7 +53,7 @@ public final class ProjectionTbt extends ModEntry {
                     StockLaneHints.encode(stockLaneFrameAt, stockLaneDistanceAt,
                             stockLaneDistance, stockLaneFrame));
             if (!published && !stockLanePublishFailed)
-                mod.log("Factory pocket hint publish failed");
+                mod.log("[Status] Factory pocket hint publish failed");
             stockLanePublishFailed = !published;
             stockLanePublishedAt = now;
         } catch (RuntimeException error) {
@@ -73,11 +73,11 @@ public final class ProjectionTbt extends ModEntry {
                 @Override
                 protected void afterHookedMethod(Param p) {
                     if (p.getThrowable() == null && !mod.settingBoolean("verbose_diagnostics", false)) return;
-                    mod.log("Cluster trace " + app.packageName + " " + method
+                    mod.log("[Status] Cluster trace " + app.packageName + " " + method
                             + "=" + p.args[0] + " completed=" + (p.getThrowable() == null));
                 }
             });
-            mod.log("Cluster trace ready " + app.packageName + " " + method);
+            mod.log("[Status] Cluster trace ready " + app.packageName + " " + method);
         } catch (Exception e) {
             mod.error("Cluster trace unavailable " + app.packageName + " " + method, e);
         }
@@ -132,7 +132,7 @@ public final class ProjectionTbt extends ModEntry {
                             leaseReadFailed = true;
                             return;
                         }
-                        if (!suppressionLogged) mod.log("Native display write suppressed during CarPlay method=" + name);
+                        if (!suppressionLogged) mod.log("[Status] Native display write suppressed during CarPlay method=" + name);
                         suppressionLogged = true;
                         p.setResult(null);
                     }
@@ -160,7 +160,7 @@ public final class ProjectionTbt extends ModEntry {
                             String capture = guidanceSnapshot(p.args);
                             if (!capture.equals(lastJunction)) {
                                 lastJunction = capture;
-                                mod.log("Junction capture api elapsed=" + android.os.SystemClock.elapsedRealtime()
+                                mod.log("[Status] Junction capture api elapsed=" + android.os.SystemClock.elapsedRealtime()
                                         + " method=" + name + " args=" + capture
                                         + " completed=" + (p.getThrowable() == null));
                             }
@@ -200,10 +200,10 @@ public final class ProjectionTbt extends ModEntry {
                         if (result.equals(previous)) return;
                         previous = result;
                         lastLogged = now;
-                        mod.log("Native display " + name + result);
+                        mod.log("[Status] Native display " + name + result);
                     }
                 });
-                mod.log("Native display trace ready " + name + "/" + method.getParameterTypes().length);
+                mod.log("[Status] Native display trace ready " + name + "/" + method.getParameterTypes().length);
             } catch (RuntimeException e) {
                 mod.error("Native display trace unavailable " + name, e);
             }
@@ -273,7 +273,7 @@ public final class ProjectionTbt extends ModEntry {
                     int.class, int.class, int.class, int.class, int.class, new MethodHook() {
                 @Override
                 protected void beforeHookedMethod(Param p) {
-                    if(AaInputTrace.enabled(mod)) mod.log("TBT transport app=" + app.packageName
+                    if(AaInputTrace.enabled(mod)) mod.log("[Status] TBT transport app=" + app.packageName
                             + " args=" + java.util.Arrays.toString(p.args));
                 }
                 @Override
@@ -287,7 +287,7 @@ public final class ProjectionTbt extends ModEntry {
                     if (p.getThrowable() != null) mod.error("TBT transport", p.getThrowable());
                 }
             });
-            mod.log("TBT transport trace ready app=" + app.packageName);
+            mod.log("[Status] TBT transport trace ready app=" + app.packageName);
         } catch (Exception error) {
             mod.error("TBT transport trace unavailable", error);
         }
@@ -333,12 +333,12 @@ public final class ProjectionTbt extends ModEntry {
                         }
                         previous.put(type, value);
                         sampled.put(type, now);
-                        mod.log("Stock guidance " + name + " type=" + type + " args=" + value);
-                        if (junction) mod.log("Junction capture stock elapsed=" + now
+                        mod.log("[Status] Stock guidance " + name + " type=" + type + " args=" + value);
+                        if (junction) mod.log("[Status] Junction capture stock elapsed=" + now
                                 + " method=" + name + " type=" + type + " args=" + value);
                     }
                 });
-                mod.log("Stock guidance capture ready " + name);
+                mod.log("[Status] Stock guidance capture ready " + name);
             }
         } catch (RuntimeException e) {
             mod.error("Stock guidance capture unavailable", e);
@@ -384,11 +384,11 @@ public final class ProjectionTbt extends ModEntry {
                     int bit = 1 << (event - 120);
                     if ((seen & bit) != 0) return;
                     seen |= bit;
-                    mod.log("TBT lane trace native iAP2 event=" + event
+                    mod.log("[Status] TBT lane trace native iAP2 event=" + event
                             + " hasPayload=" + (p.args[3] != null));
                 }
             });
-            mod.log("TBT lane trace native iAP2 hook ready");
+            mod.log("[Status] TBT lane trace native iAP2 hook ready");
         } catch (RuntimeException e) {
             mod.error("TBT lane trace native iAP2 hook unavailable", e);
         }
@@ -409,7 +409,7 @@ public final class ProjectionTbt extends ModEntry {
             observeStatus(mod, app, "responseNaviAliveStatus", boolean.class);
         }
         if ("com.mnsoft.navi".equals(app.packageName)) {
-            mod.log("Standalone TBT runtime=1.0.0 stock-process entry");
+            mod.log("[Status] Standalone TBT runtime=1.0.1 stock-process entry");
             trapGauge=ProjectionTrapBar.install(mod,app);
             StockNavigationApi.install(mod, app);
             observeNativeDisplay(mod, app);
@@ -423,7 +423,7 @@ public final class ProjectionTbt extends ModEntry {
                 mod.nativePatch(app, "libiap2session.so");
                 lanePatch.apply(mod);
             } else {
-                mod.log("TBT native lane fixes skipped: unexpected libiap2session.so hash");
+                mod.log("[Warning] TBT native lane fixes skipped: unexpected libiap2session.so hash");
             }
             mod.hook(app.classLoader, "iap2.init_info.check_supports_features", new MethodHook() {
                 @Override
@@ -431,7 +431,7 @@ public final class ProjectionTbt extends ModEntry {
                     try {
                         if (lanePatch != null) lanePatch.apply(mod);
                         Points.field(app.classLoader, "iap2.init_info.route_guidance").setInt(null, 1);
-                        mod.log("CarPlay: iAP2 route guidance offered");
+                        mod.log("[Status] CarPlay: iAP2 route guidance offered");
                     } catch (Exception e) {
                         mod.error("CarPlay route guidance flag", e);
                     }
